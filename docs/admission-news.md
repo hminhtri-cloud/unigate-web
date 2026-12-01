@@ -33,7 +33,36 @@ credentials. The collector still validates the original source URL, title, date
 and content, and keeps direct HTTP/browser fallback if the relay fails. All other
 sources are read directly. Local collection defaults to direct access.
 
-### Verified status — 26 November 2026
+### Verified status — 1 December 2026
+
+The approved public-reader path succeeded on a real GitHub-hosted Ubuntu run:
+two Ministry listing pages read, two article bodies/title/date matches verified,
+zero source errors. Both articles were existing editorial entries, so the result
+was two duplicates and no data changes. Validation and production build passed.
+This verifies cloud collection through the reader; it does not mean direct
+GitHub/Vercel access to the Ministry server has recovered. New eligible articles
+use the existing bot/Vercel publication steps, while unchanged data needs no deploy.
+
+Verified Ministry run (400-day diagnostic window):
+https://github.com/hminhtri-cloud/unigate-web/actions/runs/46555975920
+
+The daily workflow now enables this transport with its usual 60-day window.
+Older existing articles remain published even when outside that window. A source
+can be healthy and produce zero new articles; that must not be labelled a failure.
+The publication-enabled 60-day run also succeeded: two listing pages read, zero
+errors, both dated candidates outside the window, unchanged 68-article document,
+and correctly no bot commit/deployment. Publication-mode check:
+https://github.com/hminhtri-cloud/unigate-web/actions/runs/46556370270
+
+Validation: 24 news tests passed on GitHub; all 59 tests (including the MySQL
+integration tests with the local development environment) and Vite build passed
+in the isolated release worktree.
+
+The manual `Diagnose Ministry connectivity` workflow is only a network probe.
+Its green status means the probes ran, not that the source was reachable: inspect
+the logged HTTP/TLS results. It never publishes data or runs on a schedule.
+
+### Earlier deployment evidence — 26 November 2026
 
 The workflow is active in `hminhtri-cloud/unigate-web`. Real GitHub runs have
 collected school articles, committed with `github-actions[bot]`, and confirmed
