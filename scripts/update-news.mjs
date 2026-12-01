@@ -5,6 +5,7 @@ import {parseArgs} from 'node:util';
 import {setDefaultResultOrder} from 'node:dns';
 import {newsSources} from '../data/news-sources.mjs';
 import {allowedUrl,canonicalUrl,discoverLinks,extractArticle,mergeArticles,validateNews} from './news-core.mjs';
+import {fetchMinistryMarkdown,ministryReaderListing,ministryReaderArticle} from './ministry-reader.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 // Hosted runners may resolve AAAA records without a working IPv6 egress route.
@@ -24,6 +25,21 @@ const errorText=error=>[error.message,error.cause?.code,error.cause?.message,err
 let browserPromise;
 const maxBytes=3*1024*1024;
 const relayEnabled=source=>source.id==='MOET'&&process.env.NEWS_MOET_RELAY==='true';
+const readerEnabled=source=>source.id==='MOET'&&process.env.NEWS_MOET_READER==='true';
+const ministryEvidence=new Map();
+async function publicReaderPage(input,source){
+  const url=canonicalUrl(input),text=await fetchMinistryMarkdown(url);
+  if(source.entries.some(entry=>canonicalUrl(entry)===url)){
+    const listing=ministryReaderListing(text,url,{now});
+    for(const item of listing.entries){
+      const old=ministryEvidence.get(item.url);
+      if(old&&(old.date!==item.date||old.title!==item.title))throw new Error('Conflicting Ministry listing evidence');
+      ministryEvidence.set(item.url,item);
+    }
+    return listing;
+  }
+  return ministryReaderArticle(text,url,ministryEvidence.get(url));
+}
 async function relayHtml(input,source){
   const endpoint=new URL('https://unigate-web.vercel.app/api/news-source');endpoint.searchParams.set('url',canonicalUrl(input));
   const response=await fetch(endpoint,{signal:AbortSignal.timeout(20000)});
@@ -88,6 +104,9 @@ async function renderedPages(url,source,paginate=false){
   }finally{await page.close();}
 }
 async function readPage(url,source){
+  if(readerEnabled(source)){
+    try{return await publicReaderPage(url,source);}catch(error){report.events.push({sourceId:source.id,url,reason:'public-reader-failed',error:errorText(error)});}
+  }
   if(relayEnabled(source)){
     try{return await relayHtml(url,source);}catch(error){report.events.push({sourceId:source.id,url,reason:'project-relay-failed',error:errorText(error)});}
   }
@@ -98,13 +117,14 @@ async function readPage(url,source){
   }
 }
 async function collect(source){
-  const result={id:source.id,name:source.name,transport:relayEnabled(source)?'project-relay-with-direct-fallback':'direct',status:'failed',pagesRead:0,candidates:0,verified:0,skipped:{},errors:[]},incoming=[],links=new Set(source.seeds||[]),started=Date.now();
+  const result={id:source.id,name:source.name,transport:readerEnabled(source)?'public-reader-with-direct-fallback':relayEnabled(source)?'project-relay-with-direct-fallback':'direct',status:'failed',pagesRead:0,candidates:0,verified:0,skipped:{},errors:[]},incoming=[],links=new Set(source.seeds||[]),started=Date.now();
+  const sourceBudget=readerEnabled(source)?180000:90000;
   function event(url,reason){result.skipped[reason]=(result.skipped[reason]||0)+1;report.events.push({sourceId:source.id,url,reason});}
   for(const entry of source.entries){
-    if(Date.now()-started>90000)break;
+    if(Date.now()-started>sourceBudget)break;
     try{
       let pages;
-      if(source.render&&!relayEnabled(source)){
+      if(source.render&&!relayEnabled(source)&&!readerEnabled(source)){
         try{pages=await renderedPages(entry,source,source.id==='MOET');}
         catch(error){result.errors.push({url:entry,error:errorText(error),fallback:'Retry as plain HTML'});pages=[await httpHtml(entry,source)];}
       }else pages=[await readPage(entry,source)];
@@ -121,15 +141,20 @@ async function collect(source){
   const candidates=[...links].sort((a,b)=>Number(b.includes(String(document.admissionYear)))-Number(a.includes(String(document.admissionYear)))).slice(0,limit);
   result.candidates=candidates.length;
   for(const url of candidates){
-    if(Date.now()-started>90000){event(url,'source-time-budget');break;}
+    if(Date.now()-started>sourceBudget){event(url,'source-time-budget');break;}
+    if(readerEnabled(source)&&ministryEvidence.get(url)?.date<notBefore){event(url,'outside-lookback');continue;}
     if(incoming.some(a=>a.url===url))continue;
     try{
       const page=await readPage(url,source);
       let parsed=extractArticle(page.html,page.url,source,{year:document.admissionYear,now,notBefore});
-      if(source.render&&!parsed.article&&['missing-article-body','unrelated-or-not-an-article','missing-or-invalid-published-date'].includes(parsed.reason)){
+      if(source.render&&!page.retrievedVia&&!parsed.article&&['missing-article-body','unrelated-or-not-an-article','missing-or-invalid-published-date'].includes(parsed.reason)){
         const [rendered]=await renderedPages(url,source);parsed=extractArticle(rendered.html,rendered.url,source,{year:document.admissionYear,now,notBefore});
       }
-      if(parsed.article)incoming.push(parsed.article);else event(url,parsed.reason);
+      if(parsed.article){
+        if(page.retrievedVia)Object.assign(parsed.article,{retrievedVia:page.retrievedVia,publicationEvidence:page.publicationEvidence});
+        report.events.push({sourceId:source.id,url:parsed.article.url,reason:'article-verified',date:parsed.article.date,retrievedVia:page.retrievedVia||'direct',publicationEvidence:page.publicationEvidence});
+        incoming.push(parsed.article);
+      }else event(url,parsed.reason);
     }catch(error){result.errors.push({url,error:errorText(error)});}
   }
   result.verified=incoming.length;

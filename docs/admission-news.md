@@ -5,8 +5,25 @@
 No AI API key or database credential is required.
 
 The Ministry website timed out from GitHub-hosted runners during live tests.
-The workflow therefore sets `NEWS_MOET_RELAY=true` to read those public pages
-through UniGate's Vercel `/api/news-source` endpoint. The dedicated function is
+With the owner's permission, the workflow sets `NEWS_MOET_READER=true` to read
+only the configured public Ministry listings/articles through `markdown.new`.
+This is a third-party format-conversion/transport dependency, not an official
+Ministry API or a generated summary. It needs no account, API key or payment.
+The provider currently documents 500 requests/day/IP; this source uses at most
+two listings plus 12 candidate articles per default run. HTTP errors, rate limits,
+missing source identity or invalid extraction preserve existing data.
+
+Each converted response must name the exact requested official `URL Source`.
+Publication dates must be standalone dates immediately following the same
+official article link and title in the Ministry listing. The article must have
+the same headline and sufficient body text. No date is guessed from a URL, body,
+footer or related story. Reader-collected records/events retain `retrievedVia`
+and `publicationEvidence`; existing editorial records remain unchanged.
+Only excerpts, not entire converted articles, are published. No authenticated
+UniGate page, user data, cookie, database credential or API secret goes to the reader.
+
+The workflow also keeps `NEWS_MOET_RELAY=true` as a fallback through UniGate's
+Vercel `/api/news-source` endpoint. The dedicated function is
 configured in Singapore (`sin1`) close to the source; the application's other
 functions keep their existing region. The endpoint only
 allows the two Ministry listing paths and their official article URLs, verifies
@@ -23,12 +40,13 @@ collected school articles, committed with `github-actions[bot]`, and confirmed
 successful Vercel deployment. A full 100-source run read listing pages for 93
 sources (not 93 fully verified feeds); per-source failures remain in its artifact.
 
-**Open issue:** automatic Ministry collection from cloud is not yet working.
+**Historical blocker before the public-reader path:** automatic Ministry
+collection from cloud was not working.
 Direct GitHub access returned `ETIMEDOUT`, and the separate Singapore relay
 returned `ECONNRESET`. Browser, HTML retry and IPv4 preference were tried. Local
 Ministry collection succeeds. Existing Ministry records stay published, but this
-must not be described as successful daily Ministry ingestion. Completing this
-source needs an execution network that can actually reach `moet.gov.vn`; never
+could not be described as successful daily Ministry ingestion. Direct collection
+needs an execution network that can actually reach `moet.gov.vn`; never
 disable certificate verification or label cached third-party text as verified
 official content to hide the failure. The remaining sources can continue running.
 
@@ -43,6 +61,8 @@ npx playwright install chromium
 npm run news:check
 # Report only; no data changes, commits or pushes:
 npm run news:collect -- --sources MOET,UIT,TDTU,UTC2 --lookback-days 400
+# Exercise the same approved reader transport as GitHub:
+NEWS_MOET_READER=true npm run news:collect -- --sources MOET --lookback-days 400
 # Write validated data locally:
 npm run news:update -- --sources MOET,UIT,TDTU,UTC2 --lookback-days 400
 node --test tests/news*.test.mjs
@@ -57,7 +77,8 @@ additional adapters or block automated visits. See the per-source report.
 Default lookback is 60 days, overlapping across daily runs; publication year and
 admission year are distinct. Change the target `admissionYear` in the JSON for a
 new season. Limits: 12 candidate articles/source (configurable 1–40), 3 concurrent
-sources, 90-second source and 25-minute total budgets. Deep or unusually busy
+sources, 90-second source (180 seconds with the Ministry reader) and 25-minute
+total budgets. Deep or unusually busy
 archives may require a larger candidate limit or additional configured entries.
 
 ## Verification and output

@@ -111,6 +111,10 @@ export function validateNews(document,sources){
     const source=sources.find(s=>s.id===article.sourceId),url=canonicalUrl(article.url);
     if(!source||!allowedUrl(url,source)||ids.has(article.id)||urls.has(url)||!parseDate(article.date)||typeof article.title!=='string'||article.title.length<15||article.title.length>600||typeof article.summary!=='string'||article.summary.length>1000||!['editorial','source-excerpt'].includes(article.summaryKind)||!['guidance','exam','scholarship','overview'].includes(article.category)||typeof article.id!=='string')throw new Error(`Invalid or duplicate article: ${article.id}`);
     if(article.summaryKind==='source-excerpt'&&(article.admissionYear!==document.admissionYear||!article.contentHash||!article.verifiedAt))throw new Error(`Missing verification: ${article.id}`);
+    if(article.retrievedVia){
+      const proof=article.publicationEvidence;
+      if(article.retrievedVia!=='markdown.new'||source.id!=='MOET'||!proof||proof.date!==article.date||proof.title!==article.title||canonicalUrl(proof.articleUrl)!==url||!source.entries.some(entry=>canonicalUrl(entry)===canonicalUrl(proof.url)))throw new Error(`Invalid reader evidence: ${article.id}`);
+    }
     ids.add(article.id);urls.add(url);
   }
 }
