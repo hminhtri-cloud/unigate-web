@@ -1,8 +1,26 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-11-26T09:14:16.623Z",
+  "updatedAt": "2026-12-01T16:11:04.924Z",
   "articles": [
+    {
+      "id": "ydsg-8c1366797cf1ce03",
+      "sourceId": "YDSG",
+      "sourceName": "Trường Cao đẳng Y Dược Sài Gòn",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-01",
+      "title": "Ngành Dược học trường nào ở TPHCM? Điểm chuẩn 2026",
+      "summary": "Ngành Dược học trường nào ở TPHCM? Xem ngay danh sách trường, điểm chuẩn mới nhất và gợi ý chọn nơi học vừa sức, hợp tài chính gia đình bạn.",
+      "summaryKind": "source-excerpt",
+      "url": "https://cdyduocsaigon.edu.vn/nganh-duoc-hoc-truong-nao-o-tphcm-diem-chuan/",
+      "category": "guidance",
+      "draft": false,
+      "contentHash": "1b768cb5a357a592d06b304d208cf3bb275851ce3a5c67fcd404d22c5023fd21",
+      "verifiedAt": "2026-12-01T16:11:04.924Z",
+      "discoveredAt": "2026-12-01T16:11:04.924Z"
+    },
     {
       "id": "hce-5b70d2019e26edfd",
       "sourceId": "HCE",
