@@ -34,4 +34,5 @@ jobs:
           NODE
           for host in moet.gov.vn www.moet.gov.vn; do
             curl -4 --silent --show-error --location --output /dev/null --connect-timeout 8 --max-time 15 --write-out "curl $host: HTTP %{http_code}, IP %{remote_ip}, TLS %{ssl_verify_result}\n" "https://$host/tin-tuc/tin-tong-hop2" || true
+            curl -6 --silent --show-error --location --output /dev/null --connect-timeout 8 --max-time 15 --write-out "curl IPv6 $host: HTTP %{http_code}, IP %{remote_ip}, TLS %{ssl_verify_result}\n" "https://$host/tin-tuc/tin-tong-hop2" || true
           done

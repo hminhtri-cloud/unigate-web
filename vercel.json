@@ -4,9 +4,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/ministry-source.js": { "regions": ["sin1"], "maxDuration": 60 }
+    "api/ministry-source.js": { "regions": ["sin1"], "maxDuration": 60 },
+    "api/ministry-hkg.js": { "regions": ["hkg1"], "maxDuration": 60 },
+    "api/ministry-hnd.js": { "regions": ["hnd1"], "maxDuration": 60 }
   },
   "rewrites": [
+    { "source": "/api/news-source-hkg", "destination": "/api/ministry-hkg" },
+    { "source": "/api/news-source-hnd", "destination": "/api/ministry-hnd" },
     { "source": "/api/news-source", "destination": "/api/ministry-source" },
     { "source": "/api/:path*", "destination": "/api/index" }
   ]
