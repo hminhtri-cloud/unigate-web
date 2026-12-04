@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-01T16:11:04.924Z",
+  "updatedAt": "2026-12-04T01:08:54.397Z",
   "articles": [
     {
       "id": "ydsg-8c1366797cf1ce03",
@@ -35,8 +35,8 @@
       "url": "https://kthcm.edu.vn/gioi-thieu-trung-tam-truyen-thong-tuyen-sinh",
       "category": "overview",
       "draft": false,
-      "contentHash": "effef46421a904dcdcaa518dba320c43acdc4e3523d3bb7686f189da3931cfee",
-      "verifiedAt": "2026-11-26T08:51:54.880Z",
+      "contentHash": "e300d1cf346073f3ce20809ef93057ac96489d3b631814573a551250ed68c94c",
+      "verifiedAt": "2026-12-04T01:08:54.397Z",
       "discoveredAt": "2026-11-26T08:51:54.880Z"
     },
     {
