@@ -1,8 +1,26 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-04T01:08:54.397Z",
+  "updatedAt": "2026-12-07T08:19:06.502Z",
   "articles": [
+    {
+      "id": "tvu-2d01718b92729851",
+      "sourceId": "TVU",
+      "sourceName": "Đại học Trà Vinh",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-07",
+      "title": "Đại học Trà Vinh đón lưu học sinh Campuchia nhập học chương trình dự bị tiếng Việt năm học 2026 – 2027",
+      "summary": "Ngày 04/12/2026, Đại học Trà Vinh tổ chức đón đoàn lưu học sinh Campuchia tại Cửa khẩu quốc tế Mộc Bài, hỗ trợ di chuyển về trường để nhập học chương trình dự bị tiếng V…",
+      "summaryKind": "source-excerpt",
+      "url": "https://www.tvu.edu.vn/tin/dai-hoc-tra-vinh-don-luu-hoc-sinh-campuchia-nhap-hoc-chuong-trinh-du-bi-tieng-viet-nam-hoc-2026-2027",
+      "category": "guidance",
+      "draft": false,
+      "contentHash": "6f4bd9f1566cf1b5d0ac86d5f9661ea20a8a36da566fbd77f7184aa4436080be",
+      "verifiedAt": "2026-12-07T08:19:06.502Z",
+      "discoveredAt": "2026-12-07T08:19:06.502Z"
+    },
     {
       "id": "ydsg-8c1366797cf1ce03",
       "sourceId": "YDSG",
