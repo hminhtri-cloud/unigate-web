@@ -1,8 +1,44 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-11-26T09:15:56.512Z",
+  "updatedAt": "2026-12-07T08:19:06.502Z",
   "articles": [
+    {
+      "id": "tvu-2d01718b92729851",
+      "sourceId": "TVU",
+      "sourceName": "Đại học Trà Vinh",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-07",
+      "title": "Đại học Trà Vinh đón lưu học sinh Campuchia nhập học chương trình dự bị tiếng Việt năm học 2026 – 2027",
+      "summary": "Ngày 04/12/2026, Đại học Trà Vinh tổ chức đón đoàn lưu học sinh Campuchia tại Cửa khẩu quốc tế Mộc Bài, hỗ trợ di chuyển về trường để nhập học chương trình dự bị tiếng V…",
+      "summaryKind": "source-excerpt",
+      "url": "https://www.tvu.edu.vn/tin/dai-hoc-tra-vinh-don-luu-hoc-sinh-campuchia-nhap-hoc-chuong-trinh-du-bi-tieng-viet-nam-hoc-2026-2027",
+      "category": "guidance",
+      "draft": false,
+      "contentHash": "6f4bd9f1566cf1b5d0ac86d5f9661ea20a8a36da566fbd77f7184aa4436080be",
+      "verifiedAt": "2026-12-07T08:19:06.502Z",
+      "discoveredAt": "2026-12-07T08:19:06.502Z"
+    },
+    {
+      "id": "ydsg-8c1366797cf1ce03",
+      "sourceId": "YDSG",
+      "sourceName": "Trường Cao đẳng Y Dược Sài Gòn",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-01",
+      "title": "Ngành Dược học trường nào ở TPHCM? Điểm chuẩn 2026",
+      "summary": "Ngành Dược học trường nào ở TPHCM? Xem ngay danh sách trường, điểm chuẩn mới nhất và gợi ý chọn nơi học vừa sức, hợp tài chính gia đình bạn.",
+      "summaryKind": "source-excerpt",
+      "url": "https://cdyduocsaigon.edu.vn/nganh-duoc-hoc-truong-nao-o-tphcm-diem-chuan/",
+      "category": "guidance",
+      "draft": false,
+      "contentHash": "1b768cb5a357a592d06b304d208cf3bb275851ce3a5c67fcd404d22c5023fd21",
+      "verifiedAt": "2026-12-01T16:11:04.924Z",
+      "discoveredAt": "2026-12-01T16:11:04.924Z"
+    },
     {
       "id": "hce-5b70d2019e26edfd",
       "sourceId": "HCE",
@@ -17,8 +53,8 @@
       "url": "https://kthcm.edu.vn/gioi-thieu-trung-tam-truyen-thong-tuyen-sinh",
       "category": "overview",
       "draft": false,
-      "contentHash": "effef46421a904dcdcaa518dba320c43acdc4e3523d3bb7686f189da3931cfee",
-      "verifiedAt": "2026-11-26T08:51:54.880Z",
+      "contentHash": "e300d1cf346073f3ce20809ef93057ac96489d3b631814573a551250ed68c94c",
+      "verifiedAt": "2026-12-04T01:08:54.397Z",
       "discoveredAt": "2026-11-26T08:51:54.880Z"
     },
     {
@@ -509,8 +545,8 @@
       "category": "guidance",
       "draft": false,
       "contentHash": "528ff0b851f2dfb898dfbb55c8ebbfb943dfe07d3f79b60d91262ae5deb5b771",
-      "verifiedAt": "2026-11-26T09:15:56.512Z",
-      "discoveredAt": "2026-11-26T09:15:56.512Z"
+      "verifiedAt": "2026-11-26T09:00:47.610Z",
+      "discoveredAt": "2026-11-26T09:00:47.610Z"
     },
     {
       "id": "moet-f19bef9c4f6484c6",
@@ -1004,8 +1040,8 @@
       "category": "guidance",
       "draft": false,
       "contentHash": "66ba87d5d6fb16b405ffa9a1a4be1e4a5b3ae8ad0ff91643243a12738b7ca5d7",
-      "verifiedAt": "2026-11-26T09:15:56.512Z",
-      "discoveredAt": "2026-11-26T09:15:56.512Z"
+      "verifiedAt": "2026-11-26T09:00:47.610Z",
+      "discoveredAt": "2026-11-26T09:00:47.610Z"
     },
     {
       "id": "admissions-regulations-2026",
@@ -1121,8 +1157,8 @@
       "category": "overview",
       "draft": false,
       "contentHash": "778a788ee9483cb729adf67406ea775d8185e1eb6ec836e567a54111c9b96a22",
-      "verifiedAt": "2026-11-26T09:15:56.512Z",
-      "discoveredAt": "2026-11-26T09:15:56.512Z"
+      "verifiedAt": "2026-11-26T09:00:47.610Z",
+      "discoveredAt": "2026-11-26T09:00:47.610Z"
     },
     {
       "id": "hce-85f1449593188ad2",
@@ -1157,8 +1193,8 @@
       "category": "guidance",
       "draft": false,
       "contentHash": "8bad7d29e0ba893e2c9a01f964a92fe2c858d062eb5cdf5b9d8ba4f8b393adaa",
-      "verifiedAt": "2026-11-26T09:15:56.512Z",
-      "discoveredAt": "2026-11-26T09:15:56.512Z"
+      "verifiedAt": "2026-11-26T09:00:47.610Z",
+      "discoveredAt": "2026-11-26T09:00:47.610Z"
     }
   ]
 }
