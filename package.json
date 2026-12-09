@@ -10,6 +10,7 @@
     "setup": "node scripts/setup.mjs",
     "db:up": "docker compose up -d --wait",
     "db:seed": "node server/seed.mjs",
+    "db:migrate": "node server/migrate.mjs",
     "data:audit": "node scripts/audit-admissions.mjs",
     "news:check": "node scripts/update-news.mjs --validate",
     "news:collect": "node scripts/update-news.mjs",
@@ -27,6 +28,7 @@
     "express-rate-limit": "^7.5.0",
     "lucide-react": "^0.468.0",
     "mysql2": "^3.14.0",
+    "nodemailer": "^10.6.5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zod": "^4.6.7"

@@ -3,6 +3,7 @@ import {CalendarDays,ExternalLink,Newspaper} from 'lucide-react';
 import {Button,Empty,PageTitle} from './components';
 import {admissionNews,ministryNewsUrl,newsCategories,newsReviewedAt,newsYear} from '../data/admission-news.mjs';
 import './news.css';
+import NewsSubscription from './NewsSubscription';
 
 const dateLabel=date=>date.split('-').reverse().join('/');
 const searchText=text=>text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
@@ -22,6 +23,7 @@ export default function News(){
       <span className="news-symbol" aria-hidden="true"><Newspaper size={27}/></span>
       <div><h2>Nắm thông tin chính thức, chủ động chọn tương lai.</h2><p>Tin từ Bộ GD&ĐT và website chính thức của các trường. Mở bài gốc để đọc đầy đủ thông báo, cơ sở áp dụng và tài liệu đính kèm.</p><small>Dữ liệu cập nhật ngày {dateLabel(newsReviewedAt)} · Đoạn giới thiệu được ghi rõ là trích nguồn hoặc tóm tắt biên tập.</small></div>
     </section>
+    <NewsSubscription publisher={publisher} category={category} school={school}/>
     <div className="news-publishers"><div className="news-categories" role="group" aria-label="Nguồn tin tuyển sinh">{[['','Tất cả nguồn'],['ministry','Bộ GD&ĐT'],['school','Các trường']].map(([key,label])=><button key={key} className={publisher===key?'active':''} aria-pressed={publisher===key} onClick={()=>{change(setPublisher,key);setSchool('');}}>{label}</button>)}</div>{publisher==='school'&&<label className="news-school">Chọn trường<select aria-label="Chọn trường" value={school} onChange={e=>change(setSchool,e.target.value)}><option value="">Tất cả trường có tin</option>{schools.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>}</div>
     <div className="news-toolbar">
       <div className="news-categories" role="group" aria-label="Chủ đề tin tuyển sinh">{[['','Tất cả'],...Object.entries(newsCategories)].map(([key,label])=><button key={key} className={category===key?'active':''} aria-pressed={category===key} onClick={()=>change(setCategory,key)}>{label}</button>)}</div>

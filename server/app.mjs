@@ -8,6 +8,7 @@ import { query, pool, parseJson } from './db.mjs';
 import { questionVersion, questionNotice } from '../data/questions.mjs';
 import { calculateResult, combinationScores, fields, interestFit, subjects } from '../shared/domain.mjs';
 import {availableStudentMethods,exclusiveSubjectGroups,profileCombinations,otherExams} from '../shared/admission-profile.mjs';
+import {registerNewsPublicRoutes,registerNewsPrivateRoutes,registerNewsDispatchRoute} from './news-subscriptions.mjs';
 
 const scrypt = promisify(scryptCallback);
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -66,6 +67,7 @@ async function transactionForUser(userId, work) {
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  registerNewsPublicRoutes(app);
   if (process.env.VERCEL === '1') app.set('trust proxy', 1);
   app.use((req,res,next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -80,6 +82,7 @@ export function createApp() {
     next();
   });
   app.use(express.json({ limit: '32kb' }));
+  registerNewsDispatchRoute(app);
   const authLimiter = rateLimit({ windowMs: 15*60*1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Bạn thử quá nhiều lần. Hãy thử lại sau 15 phút.' } });
   app.get('/api/health', async (req,res) => { await query('SELECT 1'); res.json({ ok: true, database: 'MySQL' }); });
   app.post('/api/auth/register', authLimiter, async (req,res) => {
@@ -107,6 +110,7 @@ export function createApp() {
     res.json({ universities, majors, fields, updatedAt: '2026-11-26' });
   });
   app.use('/api',authenticate);
+  registerNewsPrivateRoutes(app);
   app.get('/api/me', (req,res) => res.json(safeUser(req.user)));
   app.put('/api/me', async (req,res) => {
     const body = z.object({ name:z.string().trim().min(2).max(80), school:z.string().trim().max(120), grade:z.enum(['10','11','12','other']) }).parse(req.body);

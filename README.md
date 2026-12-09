@@ -44,6 +44,11 @@ Lệnh seed tạo bảng nếu cần và cập nhật danh mục, không xóa ng
 
 ### Tự cập nhật Tin tuyển sinh — không cần API AI
 
+**Đăng ký nhận tin qua email (bản local):** học sinh chọn nguồn, chủ đề và tùy chọn
+trường; lưu theo tài khoản, đổi/hủy bất kỳ lúc nào. Gửi Gmail tổng hợp khi có bài
+mới khớp, tối đa một email/ngày, không gửi lại kho tin cũ. Chưa bật gửi thật khi
+thiếu cấu hình Gmail. Xem [cấu hình và vận hành đăng ký nhận tin](docs/news-subscriptions.md).
+
 - `data/news-sources.mjs` cấu hình **Bộ GD&ĐT + 99 trường/cơ sở** từ website/nguồn chính thức trong danh mục. Không cho nguồn thứ cấp như Tuyensinh247, Facebook hoặc kết quả tìm kiếm tự cấp quyền tên miền. Một số website toàn trường có tin của nhiều cơ sở; thẻ tin yêu cầu đọc bài gốc để xác nhận chương trình/cơ sở. **100 nguồn cấu hình không đồng nghĩa 100 nguồn đã trích xuất đầy đủ**; báo cáo ghi từng nguồn, số bài xác minh, lý do bỏ qua và lỗi.
 - `scripts/update-news.mjs` lấy HTML với timeout, giới hạn kích thước, kiểm tra từng bước redirect, fallback Chromium có kiểm tra TLS bình thường. Bộ dùng trang động và phân trang; các trường có HTML/metadata chung và adapter riêng cho UIT, TDTU, HUB, UTC2, CTU. Không vượt CAPTCHA, không tắt kiểm tra chứng chỉ. Trang chỉ có ảnh, thiếu ngày đăng, canonical về trang chủ, năm tuyển sinh khác hoặc không đủ bằng chứng sẽ bỏ qua; không lấy ngày trong URL/nội dung văn bản làm ngày đăng.
 - Nội dung giới thiệu là **trích đoạn nguồn**, không phải tóm tắt AI. Bộ lọc chủ đề/năm dùng quy tắc; không bảo đảm nhận diện mọi cách viết. Chỉ số `admissionYear` tách khỏi ngày đăng: bài cuối 2025 có thể tuyển 2026, bài cuối 2026 tuyển 2027 bị loại nếu tiêu đề nói rõ năm khác. Năm mục tiêu đặt trong JSON. Dự thảo được nhận diện qua tiêu đề và ghi là trạng thái tại thời điểm đăng.

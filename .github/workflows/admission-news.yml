@@ -99,6 +99,11 @@ jobs:
           done
           echo '::error::News committed, but Vercel deployment was not confirmed within 7.5 minutes.'
           exit 1
+      - name: Send matching news subscription emails
+        if: github.repository == 'hminhtri-cloud/unigate-web' && (github.event_name == 'schedule' || inputs.publish == true)
+        env:
+          NEWS_DIGEST_TOKEN: ${{ secrets.NEWS_DIGEST_TOKEN }}
+        run: node scripts/send-news-digests.mjs
       - name: Save collection report
         if: always()
         uses: actions/upload-artifact@v4

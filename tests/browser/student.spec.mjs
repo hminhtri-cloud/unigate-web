@@ -3,6 +3,7 @@ import { query,pool } from '../../server/db.mjs';
 import { universities } from '../../data/catalog.mjs';
 const email=`browser-${Date.now()}@unigate.test`;
 const independentEmail=`independent-${email}`;
+const subscriptionEmail=`subscription-${email}`;
 async function setSchoolFilter(page,group,choice='') {
   choice=({'Tất cả trường tại TP.HCM':'TP.HCM','Công':'Trường công','Trường tư':'Tư thục','Tư':'Tư thục'})[choice]||choice;
   await page.getByRole('button',{name:'Nhóm trường',exact:true}).click();
@@ -18,7 +19,7 @@ async function setCombinations(page,label,codes=[]) {
   for(const code of codes)await options.getByRole('checkbox',{name:new RegExp(`^${code}(?:\\s|$)`)}).check();
   await page.getByRole('button',{name:'Xong',exact:true}).click();
 }
-test.afterAll(async()=>{await query('DELETE FROM users WHERE email IN (?,?)',[email,independentEmail]);await pool.end();});
+test.afterAll(async()=>{await query('DELETE FROM users WHERE email IN (?,?,?)',[email,independentEmail,subscriptionEmail]);await pool.end();});
 test('save admission scores before choosing any major, then use the saved profile to choose schools',async({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'Tạo tài khoản',exact:true}).click();
@@ -638,5 +639,54 @@ test('complete student journey on desktop and mobile, no browser errors',async({
   await expect(page.locator('.major-card')).toHaveCount(0);
   await page.getByLabel('Học phí tối đa / năm').selectOption('45');
   await expect(page.locator('.major-card')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('subscribe to filtered news by email, persist preferences, change school and unsubscribe on mobile',async({page})=>{
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Tạo tài khoản',exact:true}).click();
+  await page.getByLabel('Họ và tên').fill('Đăng Ký Nhận Tin');
+  await page.getByLabel('Email',{exact:true}).fill(subscriptionEmail);
+  await page.getByLabel('Mật khẩu',{exact:true}).fill('subscription-test-123');
+  await page.getByLabel('Nhập lại mật khẩu',{exact:true}).fill('subscription-test-123');
+  await page.getByRole('button',{name:'Tạo tài khoản',exact:true}).last().click();
+  await page.getByRole('navigation',{name:'Điều hướng chính'}).getByRole('link',{name:'Tin tuyển sinh',exact:true}).click();
+  await page.getByRole('group',{name:'Nguồn tin tuyển sinh'}).getByRole('button',{name:'Bộ GD&ĐT',exact:true}).click();
+  await page.getByRole('group',{name:'Chủ đề tin tuyển sinh'}).getByRole('button',{name:'Học bổng',exact:true}).click();
+  await page.getByRole('button',{name:'Đăng ký nhận tin qua email',exact:true}).click();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByLabel('Nguồn tin muốn nhận')).toHaveValue('ministry');
+  await expect(dialog.getByLabel('Chủ đề muốn nhận')).toHaveValue('scholarship');
+  await expect(dialog).toContainText(subscriptionEmail);
+  await dialog.getByRole('button',{name:'Xác nhận đăng ký',exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.news-subscription')).toContainText('Bộ GD&ĐT · Học bổng');
+  await page.reload();
+  await expect(page.locator('.news-subscription')).toContainText('Bộ GD&ĐT · Học bổng');
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Đổi lựa chọn',exact:true}).click();
+  await dialog.getByLabel('Nguồn tin muốn nhận').selectOption('school');
+  await dialog.getByLabel('Trường muốn theo dõi').selectOption('UIT');
+  await dialog.getByLabel('Chủ đề muốn nhận').selectOption('exam');
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await dialog.getByRole('button',{name:'Lưu lựa chọn',exact:true}).click();
+  await expect(page.locator('.news-subscription')).toContainText('Đại học Công nghệ Thông tin');
+  await expect(page.locator('.news-subscription')).toContainText('Kỳ thi');
+  await page.screenshot({path:'test-results/news-subscription-mobile.png',fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.getByRole('button',{name:'Hủy nhận email',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Đăng ký nhận tin qua email',exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Đăng ký nhận tin qua email',exact:true})).toBeVisible();
+  let failOnce=true;
+  await page.route('**/api/news-subscription',async route=>{if(failOnce&&route.request().method()==='GET'){failOnce=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Tạm chưa tải được đăng ký nhận tin.'})});}else await route.continue();});
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Thử tải lại đăng ký',exact:true})).toBeVisible();
+  await expect(page.locator('.news-card').first()).toBeVisible();
+  await page.getByRole('button',{name:'Thử tải lại đăng ký',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Đăng ký nhận tin qua email',exact:true})).toBeVisible();
+  await page.setViewportSize({width:320,height:760});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

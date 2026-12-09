@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/index.js": { "maxDuration": 60 },
     "api/ministry-source.js": { "regions": ["sin1"], "maxDuration": 60 }
   },
   "rewrites": [
