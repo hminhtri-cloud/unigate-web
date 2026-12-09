@@ -42,7 +42,7 @@ export function matchAdmissionProfile(major,scores) {
     // particular score method, and never reinterpret equivalent/composite scores.
     routes.push({...score,origin:'score'});
   }
-  const matches=[],unknown=[];
+  const matches=[],unknown=[],pending=[];
   let incompatible=false;
   for(const route of routes){
     if(!['thpt','thpt-weighted','dgnl','dgnl-hn','tsa','sat'].includes(route.method)){
@@ -52,7 +52,11 @@ export function matchAdmissionProfile(major,scores) {
     if(!methods.includes(studentMethod)){incompatible=true;continue;}
     if(studentMethod==='thpt'){
       const codes=route.combinations||[];
-      if(!codes.length){unknown.push(route.method);continue;}
+      if(!codes.length){
+        unknown.push(route.method);
+        pending.push({method:route.method,label:admissionMethodLabel[route.method],source:route.source,reason:'missing-combinations'});
+        continue;
+      }
       const shared=studentCombos.filter(combo=>codes.includes(combo.code));
       if(!shared.length){
         // Codes not in our dictionary (e.g. aptitude) cannot be declared a
@@ -68,10 +72,37 @@ export function matchAdmissionProfile(major,scores) {
     }
   }
   const unique=[...new Map(matches.map(m=>[`${m.method}|${m.combinations.map(c=>c.code).sort().join(',')}`,m])).values()];
-  return {status:unique.length?'matched':unknown.length||!routes.length?'unknown':incompatible?'not-matched':'unknown',matches:unique};
+  // An unannotated cutoff must not override an explicit combination list for
+  // the same method, including a list that establishes an incompatibility.
+  const pendingCombinations=[...new Map(pending.filter(route=>!routes.some(other=>other.method===route.method&&other.combinations?.length)).map(route=>[route.method,route])).values()];
+  return {status:unique.length?'matched':unknown.length||!routes.length?'unknown':incompatible?'not-matched':'unknown',matches:unique,pendingCombinations};
 }
 
 export function studentProfileSummary(scores) {
   const combos=profileCombinations(scores).map(c=>c.code).join(', ');
   return availableStudentMethods(scores).map(method=>method==='thpt'?`THPT: ${combos}`:admissionMethodLabel[method]).join(' · ');
+}
+
+// Discovery must distinguish missing evidence from a confirmed incompatibility.
+// Explicit method/combination filters narrow confirmed matches; unresolved
+// programmes remain a separate review list, never an inferred THPT/DGNL match.
+export function admissionProgramGroups(programs,{method='',combinations:codes=[]}={}){
+  const matched=programs.filter(m=>m.admissionMatch.status==='matched'
+    &&(!method||m.admissionMatch.matches.some(r=>r.method===method))
+    &&(!codes.length||m.admissionMatch.matches.some(r=>(!method||r.method===method)&&r.combinations.some(c=>codes.includes(c.code)))));
+  const pendingCombinations=programs.filter(m=>!matched.includes(m)&&m.admissionMatch.pendingCombinations.some(r=>!method||r.method===method));
+  const pendingConditions=programs.filter(m=>m.admissionMatch.status==='unknown'&&!matched.includes(m)&&!pendingCombinations.includes(m)
+    // A THPT route with missing combinations has its own review group. Do not
+    // relabel it as an unknown method when a different exam filter excludes it.
+    &&!m.admissionMatch.pendingCombinations.length);
+  return {matched,pendingCombinations,pendingConditions};
+}
+
+export function admissionReviewInfo(major){
+  const routes=[...(major.admissionMethods||[]),...(major.admissionScores||[])].filter(r=>(r.year??major.admissionYear)===2026&&r.source&&r.scoreType!=='floor');
+  const combined=routes.some(r=>['composite','combined','combined-vact','thpt-equivalent'].includes(r.method));
+  return {
+    note:combined?'Trường công bố phương thức tổng hợp/kết hợp hoặc điểm quy đổi. UniGate chưa đối chiếu đủ công thức, thành phần điểm và điều kiện để kết luận khớp hồ sơ của bạn.':'UniGate chưa có đủ dữ liệu phương thức, tổ hợp hoặc điều kiện của chương trình để xác nhận khớp hồ sơ của bạn.',
+    sources:[...new Set(routes.map(r=>r.source).concat(routes.length?[]:major.source?.url?[major.source.url]:[]))],
+  };
 }

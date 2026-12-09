@@ -1,4 +1,5 @@
 import {estimatedAnnualTuition} from './programme-facts.mjs';
+import {majorIdentity} from './major-selection.mjs';
 export const groups = {
   R: {
     name: "Thực tế",
@@ -160,7 +161,11 @@ export const fields = {
 };
 // The field-level STEM flag is an editorial discovery aid, not a determination
 // of eligibility for any government scholarship or loan programme.
-export const majorChoiceKey = (major) => `${major.field}|${major.name}`;
+export const majorChoiceKey = (major) => {const {field,name}=majorIdentity(major);return `${field}|${name}`;};
+export function normalizeSelectedMajorKeys(keys,majors){
+  const identities=new Map(majors.flatMap(major=>[[`${major.field}|${major.name}`,majorChoiceKey(major)],[majorChoiceKey(major),majorChoiceKey(major)]]));
+  return [...new Set(keys.filter(key=>typeof key==='string'&&identities.has(key)).map(key=>identities.get(key)))];
+}
 // These published HCMUS admission groups explicitly include the named disciplines.
 // Show the actual group/advanced program, never fabricate a stand-alone cutoff.
 const relatedProgramChoices = {
@@ -170,7 +175,7 @@ const relatedProgramChoices = {
   'HCMUS-7460108_NN':['it|Khoa học dữ liệu'],
 };
 export function matchesSelectedMajor(major, selectedKeys) {
-  return selectedKeys.includes(majorChoiceKey(major)) || relatedProgramChoices[major.id]?.some(key=>selectedKeys.includes(key)) || false;
+  return selectedKeys.includes(majorChoiceKey(major)) || selectedKeys.includes(`${major.field}|${major.name}`) || relatedProgramChoices[major.id]?.some(key=>selectedKeys.includes(key)) || false;
 }
 // Editorial, approximate order for discovery only: specialised schools first
 // within their discipline. It is not an accredited ranking or admission score.
@@ -191,29 +196,87 @@ const schoolOrder = {
   sports: ['USH','UPES','TDTU','CTU'],
 };
 const generalSchoolOrder=['HCMUT','UIT','HCMUS','UEH','UMP','USSH','IU','UEL','HCMUE','TDTU','ULAW','HCMUTE','HUB','UFM','NLU','OU','SGU','HUIT','UHS','UAH','CTU','VGU','TVU','TDMU','DNU','DTHU','TGU','CTUT','VLUTE','BLU','MTU','UTC2','UTH','VAA','PTIT-HCM','PNTU','HCMUNRE','TLUS','HCMUC','HCMUFA','ULSA2','USH','UPES','VLU','HSU','NTTU','LHU','HIU','UEF','VNUF2','GDU','BDU','MKU','AGU','HUTECH'];
+export function schoolDiscoveryPriority(id,field){
+  const list=schoolOrder[field]||generalSchoolOrder,i=list.indexOf(id),fallback=generalSchoolOrder.indexOf(id);
+  return i>=0?i:fallback>=0?list.length+fallback:999;
+}
+export function schoolProgramGroups(programs,selectedKeys){
+  const fieldKeys=new Map();
+  for(const key of selectedKeys){const field=key.split('|')[0];if(!fieldKeys.has(field))fieldKeys.set(field,[]);fieldKeys.get(field).push(key);}
+  const grouped=new Map([...fieldKeys.keys()].map(field=>[field,[]]));
+  for(const program of programs){
+    // Use the same selection matching as discovery, including reviewed admission
+    // groups and canonical identities whose field differs from the raw catalogue.
+    const field=[...fieldKeys].find(([,keys])=>matchesSelectedMajor(program,keys))?.[0]||majorIdentity(program).field;
+    if(!grouped.has(field))grouped.set(field,[]);
+    grouped.get(field).push(program);
+  }
+  return [...grouped].filter(([,items])=>items.length).map(([field,items])=>({field,programs:items}));
+}
 export function sortMatchingSchools(schools, selectedKeys) {
   const fieldsInOrder=[...new Set(selectedKeys.map(key=>key.split('|')[0]))];
-  const first=fieldsInOrder[0];
-  const priority=(id,field)=>{const list=schoolOrder[field]||generalSchoolOrder;const i=list.indexOf(id);return i>=0?i:generalSchoolOrder.indexOf(id)>=0?list.length+generalSchoolOrder.indexOf(id):999;};
-  return [...schools].sort((a,b)=>{
-    const coverFirst=Number(b.programs.some(m=>m.field===first))-Number(a.programs.some(m=>m.field===first));
-    if(coverFirst)return coverFirst;
-    for(const field of fieldsInOrder) {
-      const aHas=a.programs.some(m=>m.field===field),bHas=b.programs.some(m=>m.field===field);
-      if(aHas!==bHas)return aHas?-1:1;
-      if(aHas){const diff=priority(a.id,field)-priority(b.id,field);if(diff)return diff;}
-    }
-    return priority(a.id,first)-priority(b.id,first)||a.name.localeCompare(b.name,'vi');
-  });
+  const compare=field=>(a,b)=>schoolDiscoveryPriority(a.id,field)-schoolDiscoveryPriority(b.id,field)||a.name.localeCompare(b.name,'vi')||a.id.localeCompare(b.id);
+  const schoolFields=new Map(schools.map(u=>[u.id,new Set(schoolProgramGroups(u.programs,selectedKeys).map(g=>g.field))]));
+  const queues=fieldsInOrder.map(field=>schools.filter(u=>schoolFields.get(u.id).has(field)).sort(compare(field)));
+  const positions=queues.map(()=>0),seen=new Set(),ordered=[];
+  // Each field gets one unseen school per round; shared schools occur only once.
+  let added=true;
+  while(added){
+    added=false;
+    queues.forEach((queue,index)=>{
+      while(positions[index]<queue.length&&seen.has(queue[positions[index]].id))positions[index]++;
+      const school=queue[positions[index]++];
+      if(school){seen.add(school.id);ordered.push(school);added=true;}
+    });
+  }
+  return [...ordered,...schools.filter(u=>!seen.has(u.id)).sort(compare())];
 }
 export function majorChoices(majors) {
   const choices = new Map();
   for (const major of majors) {
     const key = majorChoiceKey(major);
-    if (!choices.has(key)) choices.set(key,{key,name:major.name,field:major.field,holland:major.holland,universities:new Set()});
-    choices.get(key).universities.add(major.universityId);
+    if (!choices.has(key)) choices.set(key,{key,...majorIdentity(major),holland:major.holland,universities:new Set(),names:new Set(),programCount:0});
+    const choice=choices.get(key);
+    choice.universities.add(major.universityId);
+    choice.names.add(major.name);
+    choice.programCount++;
   }
-  return [...choices.values()].map(choice=>({...choice,universities:[...choice.universities]}));
+  return [...choices.values()].map(choice=>({...choice,universities:[...choice.universities],names:[...choice.names]}));
+}
+
+// Include explicit joint admission groups when they name this discipline, but
+// keep the displayed school list honest about group-only admission evidence.
+export function majorChoiceDiscovery(majors,universities){
+  const choices=majorChoices(majors),schools=new Map(universities.map(u=>[u.id,u]));
+  const details=new Map(choices.map(c=>[c.key,{...c,schoolMap:new Map(),highestThpt:null}]));
+  for(const major of majors){
+    const ownKey=majorChoiceKey(major);
+    for(const key of new Set([ownKey,...(relatedProgramChoices[major.id]||[])])){
+      const choice=details.get(key),university=schools.get(major.universityId);
+      if(!choice||!university)continue;
+      const existing=choice.schoolMap.get(university.id);
+      choice.schoolMap.set(university.id,{id:university.id,name:university.name,groupOnly:(existing?.groupOnly??true)&&key!==ownKey});
+      for(const score of major.admissionScores||[]){
+        // Direct, unweighted THPT /30 cutoffs only. Never compare composite,
+        // converted, floor, other-exam or historical scores to these values.
+        if(score.method!=='thpt'||score.scale!==30||score.year!==2026||!score.source||score.scoreType==='floor'||!Number.isFinite(score.value)||score.value<0||score.value>30)continue;
+        const best=choice.highestThpt;
+        if(!best||score.value>best.value||(score.value===best.value&&schoolDiscoveryPriority(university.id,choice.field)<schoolDiscoveryPriority(best.universityId,choice.field)))choice.highestThpt={...score,universityId:university.id,programId:major.id,programName:major.name};
+      }
+    }
+  }
+  return [...details.values()].map(({schoolMap,...choice})=>({...choice,schools:[...schoolMap.values()].sort((a,b)=>schoolDiscoveryPriority(a.id,choice.field)-schoolDiscoveryPriority(b.id,choice.field)||a.name.localeCompare(b.name,'vi'))}));
+}
+
+export function sortMajorChoices(choices,mode='schools'){
+  const byName=(a,b)=>a.name.localeCompare(b.name,'vi')||a.field.localeCompare(b.field);
+  const bySchool=(a,b)=>schoolDiscoveryPriority(a.schools[0]?.id,a.field)-schoolDiscoveryPriority(b.schools[0]?.id,b.field)||byName(a,b);
+  return [...choices].sort((a,b)=>{
+    if(mode==='name')return byName(a,b);
+    if(mode==='fit')return (b.fit??-1)-(a.fit??-1)||bySchool(a,b);
+    if(mode==='thpt')return (b.highestThpt?.value??-1)-(a.highestThpt?.value??-1)||bySchool(a,b);
+    return bySchool(a,b);
+  });
 }
 export const subjects = {
   math: "Toán",
@@ -261,6 +324,7 @@ export const combinations = {
   D06: ["math", "literature", "japanese"],
   DD2: ["math", "literature", "korean"],
   D07: ["math", "chemistry", "english"],
+  D08: ["math", "biology", "english"],
   D10: ["math", "geography", "english"],
   D09: ["math", "history", "english"],
   D11: ["literature", "physics", "english"],
@@ -280,6 +344,18 @@ export const combinations = {
   X15: ["math", "biology", "technology"],
   X16: ["math", "biology", "agriculture"],
   X26: ["math", "informatics", "english"],
+  // Exact subject triples in TVU's 2026 notice 1076/TB-ĐHTV, Appendix I.
+  // Legacy GDCD codes in the same table are not relabelled as GDKTPL.
+  X05: ["math", "physics", "economicsLaw"],
+  X07: ["math", "physics", "technology"],
+  X25: ["math", "economicsLaw", "english"],
+  X27: ["math", "technology", "english"],
+  X28: ["math", "agriculture", "english"],
+  X53: ["math", "economicsLaw", "informatics"],
+  X55: ["math", "economicsLaw", "agriculture"],
+  X78: ["literature", "economicsLaw", "english"],
+  X23: ["math", "geography", "technology"],
+  X56: ["math", "informatics", "technology"],
 };
 export function combinationScores(values) {
   return Object.entries(combinations)

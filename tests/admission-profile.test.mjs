@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {admissionProfileReady,availableStudentMethods,matchAdmissionProfile,profileCombinations} from '../shared/admission-profile.mjs';
+import {admissionProfileReady,admissionProgramGroups,admissionReviewInfo,availableStudentMethods,matchAdmissionProfile,profileCombinations} from '../shared/admission-profile.mjs';
+import {majorChoices,matchesSelectedMajor,sortMatchingSchools} from '../shared/domain.mjs';
 import {majors} from '../data/catalog.mjs';
 
 const profile={subjects:{math:8.5,literature:7.5,physics:8,english:8},dgnl:900,admissionProfile:{confirmed:true,examSubjects:['math','literature','physics','english'],otherScores:{}}};
@@ -59,4 +60,70 @@ test('real programme matches preserve method provenance and do not act as a cuto
   assert.equal(matchAdmissionProfile(majors.find(m=>m.id==='UIT-001'),profile).status,'unknown');
   const unres=majors.find(m=>m.id==='HCMUNRE-7480201');
   assert.ok(matchAdmissionProfile(unres,profile).matches.some(m=>m.method==='dgnl'));
+});
+
+test('THPT without combinations is reviewable with provenance, never a confirmed match',()=>{
+  const thptOnly={...profile,dgnl:null};
+  const missing={admissionScores:[route('thpt')]};
+  const result=matchAdmissionProfile(missing,thptOnly);
+  assert.equal(result.status,'unknown');
+  assert.deepEqual(result.matches,[]);
+  assert.deepEqual(result.pendingCombinations,[{method:'thpt',label:'THPT',source:'https://example.edu.vn/admissions',reason:'missing-combinations'}]);
+  const dgnlOnly={subjects:{},dgnl:900,admissionProfile:{confirmed:true,examSubjects:[],otherScores:{}}};
+  assert.deepEqual(matchAdmissionProfile(missing,dgnlOnly).pendingCombinations,[]);
+  for(const excluded of [
+    {},{admissionScores:[route('thpt-equivalent')]},{admissionScores:[route('composite')]},
+    {admissionScores:[route('thpt',[],{year:2025})]},
+    {admissionScores:[route('thpt',[],{scoreType:'floor'})]},
+    {admissionMethods:[{method:'thpt',year:2026}]},
+    {admissionScores:[route('thpt',['A00'])]},
+  ])assert.deepEqual(matchAdmissionProfile(excluded,thptOnly).pendingCombinations,[],JSON.stringify(excluded));
+  // A generic record cannot bypass an explicit, incompatible same-method list.
+  assert.deepEqual(matchAdmissionProfile({admissionScores:[route('thpt'),route('thpt',['A00'])]},thptOnly).pendingCombinations,[]);
+  // A different verified exam can still establish a match; keep THPT provenance
+  // so a THPT-only filter can offer a separate, unconfirmed review card.
+  const both=matchAdmissionProfile({admissionScores:[route('thpt'),route('dgnl')]},profile);
+  assert.equal(both.status,'matched');
+  assert.equal(both.pendingCombinations.length,1);
+  assert.ok(both.matches.every(r=>r.method==='dgnl'));
+  assert.ok(matchAdmissionProfile(majors.find(m=>m.id==='OU-010'),thptOnly).pendingCombinations.length);
+});
+
+test('IT discovery keeps UIT, HCMUT and HCMUS visible for review without reinterpreting composite cutoffs',()=>{
+  const keys=majorChoices(majors).filter(c=>c.field==='it').map(c=>c.key);
+  const thptOnly={...profile,dgnl:null};
+  const assessed=majors.filter(m=>matchesSelectedMajor(m,keys)).map(m=>({...m,admissionMatch:matchAdmissionProfile(m,thptOnly)}));
+  for(const filters of [{},{method:'thpt',combinations:['A01']},{method:'dgnl'}]){
+    const groups=admissionProgramGroups(assessed,filters);
+    for(const id of ['UIT','HCMUT','HCMUS']){
+      assert.ok(groups.pendingConditions.some(m=>m.universityId===id),`${id} visible for review`);
+      assert.ok(!groups.matched.some(m=>m.universityId===id),`${id} not asserted to match`);
+    }
+    const all=Object.values(groups).flat();
+    assert.equal(new Set(all.map(m=>m.id)).size,all.length,'no duplicate programmes across review groups');
+  }
+  const schools=['HCMUS','OU','UIT','HCMUT'].map(id=>({id,name:id,programs:assessed.filter(m=>m.universityId===id)}));
+  assert.deepEqual(sortMatchingSchools(schools,keys).map(u=>u.id),['UIT','HCMUT','HCMUS','OU']);
+  const uit=assessed.find(m=>m.id==='UIT-001');
+  const review=admissionReviewInfo(uit);
+  assert.match(review.note,/tổng hợp/);
+  assert.deepEqual(new Set(review.sources),new Set([...(uit.admissionMethods||[]),...uit.admissionScores].map(r=>r.source)));
+  assert.equal(uit.admissionScores[0].value,84.2);
+  assert.equal(uit.admissionScores[0].scale,100);
+});
+
+test('review lists do not resurrect confirmed incompatible programmes or mix missing combinations into other exam filters',()=>{
+  const make=(id,routes)=>({id,admissionScores:routes,admissionMatch:matchAdmissionProfile({admissionScores:routes},profile)});
+  const wrong=make('wrong',[route('thpt',['A00'])]);
+  const missing=make('missing',[route('thpt')]);
+  const combined=make('combined',[route('composite')]);
+  const explicit=make('explicit',[route('thpt',['A01'])]);
+  const normal=admissionProgramGroups([wrong,missing,combined,explicit]);
+  assert.deepEqual(normal.matched.map(m=>m.id),['explicit']);
+  assert.deepEqual(normal.pendingCombinations.map(m=>m.id),['missing']);
+  assert.deepEqual(normal.pendingConditions.map(m=>m.id),['combined']);
+  const filtered=admissionProgramGroups([wrong,missing,combined,explicit],{method:'dgnl',combinations:['A01']});
+  assert.deepEqual(filtered.matched,[]);
+  assert.deepEqual(filtered.pendingCombinations,[]);
+  assert.deepEqual(filtered.pendingConditions.map(m=>m.id),['combined']);
 });

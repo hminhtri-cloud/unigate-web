@@ -7,7 +7,7 @@ import {guideEvidence} from '../data/major-guide-evidence.mjs';
 
 test('every major choice has topic-specific guidance and preserves its exact programs',()=>{
   const choices=majorChoices(majors);
-  assert.equal(choices.length,395);
+  assert.equal(choices.length,334);
   const programIds=[];
   for(const choice of choices){
     const guide=majorGuide(choice,majors,universities);

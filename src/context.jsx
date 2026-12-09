@@ -1,5 +1,6 @@
 import React, { createContext,useContext,useEffect,useState } from 'react';
 import { api } from './api';
+import {normalizeSelectedMajorKeys} from '../shared/domain.mjs';
 const Context = createContext(null);
 export const useApp = () => useContext(Context);
 export function Provider({ children }) {
@@ -7,12 +8,14 @@ export function Provider({ children }) {
   const [catalog,setCatalog]=useState(null),[results,setResults]=useState([]),[wishes,setWishes]=useState([]),[scores,setScores]=useState({subjects:{},dgnl:null,combinations:[]});
   const [toast,setToast]=useState(null),[compare,setCompare]=useState([]),[selectedMajors,setSelectedMajors]=useState([]);
   useEffect(()=>{
-    if(!user?.id)return;
+    if(!user?.id||!catalog)return;
     try {
       const saved=JSON.parse(sessionStorage.getItem(`unigate-major-choices-${user.id}`)||'[]');
-      setSelectedMajors(Array.isArray(saved)?saved.filter(key=>typeof key==='string'):[]);
+      const normalized=normalizeSelectedMajorKeys(Array.isArray(saved)?saved:[],catalog.majors);
+      setSelectedMajors(normalized);
+      sessionStorage.setItem(`unigate-major-choices-${user.id}`,JSON.stringify(normalized));
     } catch {setSelectedMajors([]);}
-  },[user?.id]);
+  },[user?.id,catalog]);
   function updateSelectedMajors(next) {
     setSelectedMajors(next);
     if(user?.id)sessionStorage.setItem(`unigate-major-choices-${user.id}`,JSON.stringify(next));

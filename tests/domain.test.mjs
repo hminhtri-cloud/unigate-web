@@ -216,7 +216,9 @@ test('major-first discovery groups same named subjects across schools and treats
 test('school suggestions respect selected subject and rank specialist IT schools without inventing HCMUS cutoffs',()=>{
   const chosen=['it|Khoa học máy tính','business|Marketing'];
   const relevant=universities.map(u=>({...u,programs:majors.filter(m=>m.universityId===u.id&&matchesSelectedMajor(m,chosen))})).filter(u=>u.programs.length);
-  assert.deepEqual(sortMatchingSchools(relevant,chosen).slice(0,3).map(u=>u.id),['UIT','HCMUT','HCMUS']);
+  assert.deepEqual(sortMatchingSchools(relevant,chosen).slice(0,3).map(u=>u.id),['UIT','UEH','HCMUT']);
+  const itSchools=relevant.map(u=>({...u,programs:u.programs.filter(m=>matchesSelectedMajor(m,[chosen[0]]))})).filter(u=>u.programs.length);
+  assert.deepEqual(sortMatchingSchools(itSchools,[chosen[0]]).slice(0,3).map(u=>u.id),['UIT','HCMUT','HCMUS']);
   assert.ok(matchesSelectedMajor(majors.find(m=>m.id==='HCMUS-7480201_NN'),chosen));
   assert.ok(!matchesSelectedMajor(majors.find(m=>m.id==='HCMUS-7420101'),chosen));
   assert.equal(majors.find(m=>m.id==='HCMUS-7480201_NN').admissionScores[0].method,'thpt-equivalent');

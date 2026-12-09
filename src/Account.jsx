@@ -7,6 +7,7 @@ import { subjects,combinationScores } from '../shared/domain.mjs';
 import {admissionProfileReady,conflictsWithExamSubjects,otherExams,studentProfileSummary} from '../shared/admission-profile.mjs';
 export function Scores({admissionsStep=false}){
   const {scores,setScores,notify,selectedMajors}=useApp();
+  const continueToSchools=admissionsStep&&selectedMajors.length>0;
   const saved=scores.admissionProfile;
   const [useThpt,setUseThpt]=useState(saved?!!saved.examSubjects.length:true);
   const [examSubjects,setExamSubjects]=useState(saved?.examSubjects.length?saved.examSubjects:['math','literature',...Object.keys(scores.subjects).filter(k=>!['math','literature'].includes(k)).slice(0,2)]);
@@ -23,10 +24,9 @@ export function Scores({admissionsStep=false}){
     e.preventDefault();setError('');
     if(useThpt&&(selected.length!==4||Object.keys(entered).length!==4)){setError('Chọn đúng 4 môn thi (Toán, Ngữ văn và 2 môn tự chọn), rồi nhập đủ điểm của 4 môn.');return;}
     if(!admissionProfileReady(body)){setError('Nhập điểm cho ít nhất một phương thức; nếu dùng THPT, cần có tổ hợp trong từ điển hiện tại.');return;}
-    setBusy(true);try{const result=await api('/scores','PUT',body);setScores(result);notify('Đã lưu điểm, môn thi, tổ hợp và phương thức xét tuyển.');if(admissionsStep)window.location.hash='#/universities';}catch(e){setError(e.message);}finally{setBusy(false);}
+    setBusy(true);try{const result=await api('/scores','PUT',body);setScores(result);notify('Đã lưu điểm, môn thi, tổ hợp và phương thức xét tuyển.');if(continueToSchools)window.location.hash='#/universities';}catch(e){setError(e.message);}finally{setBusy(false);}
   }
-  if(admissionsStep&&!selectedMajors.length)return <><PageTitle title="Nhập điểm trước khi chọn trường"/><ChoiceSteps step={2}/><Empty title="Hãy chọn ngành trước" action={<Link to="explore" className="button primary">Đến Chọn ngành</Link>}>Chọn những ngành bạn quan tâm để lọc trường theo ngành và hồ sơ xét tuyển.</Empty></>;
-  return <><PageTitle title={admissionsStep?'Nhập điểm trước khi chọn trường':'Điểm & phương thức xét tuyển'} eyebrow={admissionsStep?'BƯỚC 2 · ĐIỂM & PHƯƠNG THỨC':'HỒ SƠ ĐIỂM SỐ'}>Chọn đúng môn đã thi, nhập điểm THPT và các kỳ thi bạn có. UniGate lưu tổ hợp từ các môn này để lọc chương trình ở bước Chọn trường.</PageTitle>
+  return <><PageTitle title="Điểm & phương thức xét tuyển" eyebrow="HỒ SƠ ĐIỂM SỐ">Bạn có thể nhập và lưu điểm trước hoặc sau khi chọn ngành. UniGate dùng môn thi, điểm THPT và các kỳ thi bạn có để đối chiếu chương trình khi chọn trường.</PageTitle>
     <ChoiceSteps step={2}/>
     <form onSubmit={save}>
       <div className="scores-layout"><section className="panel"><h2><BookOpen size={21}/> Điểm thi THPT</h2>
@@ -44,7 +44,7 @@ export function Scores({admissionsStep=false}){
         </div>
         <Notice>ĐGNL ĐHQG-HCM, HSA, TSA và SAT là các kỳ thi khác nhau. Không tự quy đổi giữa các kỳ thi hoặc xem có ĐGNL là đã đủ điều kiện của phương thức tổng hợp/kết hợp.</Notice>
       </section>
-      <ErrorMessage>{error}</ErrorMessage><div className="button-row"><Button type="submit" className="primary" busy={busy}><Save size={17}/>{admissionsStep?'Lưu hồ sơ & Chọn trường':'Lưu điểm'}</Button>{dirty&&<span className="caption">Có thay đổi chưa lưu</span>}{!admissionsStep&&admissionProfileReady(scores)&&!dirty&&selectedMajors.length>0&&<Link to="universities" className="button">Đến Chọn trường <ArrowRight size={16}/></Link>}</div>
+      <ErrorMessage>{error}</ErrorMessage><div className="button-row"><Button type="submit" className="primary" busy={busy}><Save size={17}/>{continueToSchools?'Lưu hồ sơ & Chọn trường':'Lưu điểm'}</Button>{dirty&&<span className="caption">Có thay đổi chưa lưu</span>}{admissionProfileReady(scores)&&!dirty&&(!selectedMajors.length?<Link to="explore" className="button">Đến Chọn ngành <ArrowRight size={16}/></Link>:!admissionsStep&&<Link to="universities" className="button">Đến Chọn trường <ArrowRight size={16}/></Link>)}</div>
     </form>
     {admissionProfileReady(scores)&&<p className="caption saved-admission-profile">Hồ sơ đã lưu: {studentProfileSummary(scores)}.</p>}
   </>;

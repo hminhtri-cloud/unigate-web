@@ -1,4 +1,4 @@
-import { fields } from '../shared/domain.mjs';
+import { fields,combinations,subjects } from '../shared/domain.mjs';
 import { addAdmissionScores } from './admissions.mjs';
 import {ctuPrograms,ctuProgramUrl} from './ctu.mjs';
 import {addVerifiedTuition} from './tuition.mjs';
@@ -10,6 +10,7 @@ import {hcmColleges,hcmCollegeMajors} from './hcm-colleges.mjs';
 import {addVerified2026Admissions} from './admissions-verified-2026.mjs';
 import {addRechecked2026Admissions} from './admissions-recheck-2026.mjs';
 import {addDeepResearch2026} from './deep-research-2026.mjs';
+import {addVerifiedAdmissionCriteria} from './admission-criteria-2026.mjs';
 export const checkedAt = '2026-11-01';
 const source = (url, title, kind='official') => ({ url,title,kind,checkedAt });
 const sources = {
@@ -425,4 +426,5 @@ addVerified2026Admissions(all);
 addRechecked2026Admissions(all,universities);
 addVerifiedTuition(all);
 addDeepResearch2026(all,universities);
+addVerifiedAdmissionCriteria(all,universities,combinations,subjects);
 export const majors = all;

@@ -5,6 +5,8 @@ import { money } from './api';
 import { fields,groups,interestFit,thptSortingScore,admissionMethodLabel,admissionGroup } from '../shared/domain.mjs';
 import {annualEstimateLabel,durationLabel,estimatedAnnualTuition} from '../shared/programme-facts.mjs';
 import {featuredSchools,schoolProfiles} from '../data/school-profiles.mjs';
+import {admissionReviewInfo} from '../shared/admission-profile.mjs';
+import {admissionCriteriaCheck,reviewedAdmissionCriteria} from '../shared/admission-criteria.mjs';
 export function Link({to,children,...props}) { return <a href={`#/${to || ''}`} {...props}>{children}</a>; }
 export function Brand() { return <Link to="" className="brand"><span className="brand-mark"><GraduationCap size={27}/></span><span>Uni<span>Gate</span><small>MỞ LỐI TƯƠNG LAI</small></span></Link>; }
 export function Button({children,className='',busy=false,...props}) { return <button {...props} disabled={props.disabled || busy} className={`button ${className}`} aria-busy={busy}>{busy && <LoaderCircle size={17} className="spin"/>}{children}</button>; }
@@ -41,7 +43,16 @@ export function AdmissionScores({major,compact=false}) {
     {compact&&scores.length>visible.length&&<p className="caption">+{scores.length-visible.length} mức điểm/phương thức khác · xem chi tiết ngành</p>}
   </div>;
 }
+export function AdmissionCriteria({major}){
+  const {scores}=useApp(),check=admissionCriteriaCheck(major,scores);
+  if(!check)return null;
+  const c=check.criteria;
+  return <div className="admission-criteria profile-match profile-pending profile-reviewed"><strong>Đã xác minh quy định tuyển sinh {c.year}</strong><p>{c.summary}</p><p><b>Tổ hợp thành phần:</b> {c.combinations.join(', ')}</p>{check.notes.map(note=><p key={note}>{note}</p>)}<details><summary>Công thức, điều kiện và hồ sơ cần đối chiếu</summary><p>{c.formula}</p><ul>{c.requirements.map(text=><li key={text}>{text}</li>)}</ul><p><b>Còn cần đối chiếu hồ sơ:</b> {check.needs.join('; ')}.</p>{c.combinationExpression&&<p>Tổ hợp gốc: {c.combinationExpression}</p>}</details><p className="caption">Đối chiếu nguồn {c.checkedAt} · Chưa xác nhận khớp hồ sơ đầy đủ hoặc trúng tuyển.</p>{[...new Set([c.source,c.combinationSource,...(c.additionalSources||[])])].map((source,index)=><p key={source}><a className="source-link" href={source} target="_blank" rel="noreferrer">{index===0?'Quy định tuyển sinh gốc':'Tài liệu tổ hợp / cập nhật điều kiện'} <ExternalLink size={12}/></a></p>)}</div>;
+}
 export function AdmissionMatch({major}) {
+  if(major.pendingConditionReview&&reviewedAdmissionCriteria(major))return <AdmissionCriteria major={major}/>;
+  if(major.pendingConditionReview){const review=admissionReviewInfo(major);return <div className="profile-match profile-pending"><strong>Cần kiểm tra thêm phương thức và điều kiện</strong><p>{review.note}</p><p>Chưa xác nhận khớp hồ sơ. Có thể lưu nguyện vọng để tiếp tục tìm hiểu.</p>{review.sources.map(source=><p key={source}><a className="source-link" href={source} target="_blank" rel="noreferrer">Nguồn đối chiếu <ExternalLink size={12}/></a></p>)}</div>;}
+  if(major.admissionMatch?.pendingCombinations?.length&&(major.pendingCombinationReview||!major.admissionMatch.matches?.length))return <div className="profile-match profile-pending"><strong>Cần kiểm tra thêm tổ hợp xét tuyển</strong><p>Có phương thức THPT nhưng chưa đối chiếu được tổ hợp của chương trình với môn thi của bạn. Chưa xác nhận khớp hồ sơ.</p>{major.admissionMatch.pendingCombinations.map(route=><p key={route.method}>{route.label} <a className="source-link" href={route.source} target="_blank" rel="noreferrer">Nguồn đối chiếu <ExternalLink size={12}/></a></p>)}</div>;
   if(!major.admissionMatch?.matches?.length)return null;
   return <div className="profile-match"><strong>Khớp hồ sơ xét tuyển</strong>{major.admissionMatch.matches.map((match,index)=><p key={`${match.method}-${index}`}>{match.label}{match.combinations.length?` · ${match.combinations.map(c=>c.code).join(', ')}`:''} <a className="source-link" href={match.source} target="_blank" rel="noreferrer">Nguồn đối chiếu <ExternalLink size={12}/></a></p>)}</div>;
 }
@@ -91,7 +102,7 @@ export function MajorDetail({major,onClose}) {
   const fit=interestFit(results[0]?.scores,major.holland);
   return <Modal title={major.name} onClose={onClose}><p className="muted">{university.name} · {university.id}</p><div className="major-tags"><span>{fields[major.field].name}</span><span>Mã: {major.code || 'Chưa đối chiếu'}</span></div>
     <AdmissionMatch major={major}/>
-    <h3>Khám phá lĩnh vực</h3><p>{major.description}</p><h3>Hướng nghề nghiệp để tìm hiểu</h3><p>{major.careers}.</p><p className="caption">Mô tả lĩnh vực và liên hệ Holland do UniGate biên tập, không phải cam kết việc làm hoặc phân loại chính thức của trường.</p>
+    {!major.pendingConditionReview&&<AdmissionCriteria major={major}/>}<h3>Khám phá lĩnh vực</h3><p>{major.description}</p><h3>Hướng nghề nghiệp để tìm hiểu</h3><p>{major.careers}.</p><p className="caption">Mô tả lĩnh vực và liên hệ Holland do UniGate biên tập, không phải cam kết việc làm hoặc phân loại chính thức của trường.</p>
     <div className="detail-grid"><div><small>Chương trình</small><strong>{major.program}</strong></div><div><small>Năm tuyển sinh</small><strong>{major.admissionYear || 'Nguồn chưa chỉ rõ'}</strong></div><div><small>Học phí{major.tuition?.year?` · ${major.tuition.year}`:''}</small><TuitionSummary major={major}/>{major.tuition?.source&&<><p className="caption">{major.tuition.note}</p><a className="source-link" href={major.tuition.source} target="_blank" rel="noreferrer">Nguồn học phí <ExternalLink size={13}/></a></>}</div><div><small>Thời gian đào tạo</small><strong>{durationLabel(major.duration)}</strong>{major.duration&&<a className="source-link" href={major.duration.source} target="_blank" rel="noreferrer">Nguồn thời lượng / tín chỉ <ExternalLink size={13}/></a>}</div></div>
     {estimatedAnnualTuition(major)&&<div className="source-box tuition-calculation"><h3>Cách tính học phí bình quân/năm</h3><p>{major.tuition.annualBasis.units} {major.tuition.annualBasis.kind==='credits'?'tín chỉ':'kỳ/đợt thu'} ÷ {major.tuition.annualBasis.years} năm × {money(major.tuition.value)}{major.tuition.maxValue?`–${money(major.tuition.maxValue)}`:''} = <strong>{annualEstimateLabel(estimatedAnnualTuition(major))}</strong>.</p><p className="caption">{major.tuition.annualBasis.note}</p><a className="source-link" href={major.tuition.annualBasis.source} target="_blank" rel="noreferrer">Nguồn lộ trình chương trình <ExternalLink size={13}/></a></div>}
     <Button onClick={()=>setSchoolOpen(true)}>Tìm hiểu trường {university.id} <ArrowRight size={15}/></Button>

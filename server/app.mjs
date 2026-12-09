@@ -104,7 +104,7 @@ export function createApp() {
   app.get('/api/catalog', async (req,res) => {
     const universities = (await query('SELECT data FROM universities ORDER BY id')).map(row => parseJson(row.data));
     const majors = (await query('SELECT data FROM majors ORDER BY id')).map(row => parseJson(row.data));
-    res.json({ universities, majors, fields, updatedAt: '2026-11-09' });
+    res.json({ universities, majors, fields, updatedAt: '2026-11-26' });
   });
   app.use('/api',authenticate);
   app.get('/api/me', (req,res) => res.json(safeUser(req.user)));
