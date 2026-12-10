@@ -9,6 +9,7 @@ import CombinationFilter from './CombinationFilter';
 import {admissionMethodLabel,comparableAnnualTuition,emptySchoolFilters,fields,interestFit,matchesSchoolFilter,matchesSelectedMajor,partitionByAnnualTuition,schoolFiltersFromParams,schoolProgramGroups,sortMatchingSchools} from '../shared/domain.mjs';
 import {admissionProfileReady,admissionProgramGroups,matchAdmissionProfile,profileCombinations,studentProfileSummary} from '../shared/admission-profile.mjs';
 import {reviewedAdmissionCriteria} from '../shared/admission-criteria.mjs';
+import {admissionExtrasSummary} from '../shared/admission-extras.mjs';
 
 export function ChooseUniversities({params=new URLSearchParams()}) {
   const {catalog,results,selectedMajors,scores}=useApp();
@@ -16,6 +17,7 @@ export function ChooseUniversities({params=new URLSearchParams()}) {
   const [method,setMethod]=useState(''),[combos,setCombos]=useState([]);
   const [schoolDetail,setSchoolDetail]=useState(null);
   const [fieldView,setFieldView]=useState('');
+  const extrasSummary=admissionExtrasSummary(scores.admissionProfile?.extras);
   const [visibleCount,setVisibleCount]=useState(8);
   useEffect(()=>{setVisibleCount(8);},[search,schoolFilters,budget,method,combos,fieldView]);
   const selectedFields=[...new Set(selectedMajors.map(key=>key.split('|')[0]))];
@@ -60,6 +62,7 @@ export function ChooseUniversities({params=new URLSearchParams()}) {
     <ChoiceSteps step={3}/>
     {selectedFields.length>1&&<div className="school-field-switcher" role="group" aria-label="Xem trường theo nhóm ngành"><Button aria-pressed={!activeField} onClick={()=>{setFieldView('');setExpanded('');}}>Tất cả</Button>{selectedFields.map(field=><Button key={field} aria-pressed={activeField===field} onClick={()=>{setFieldView(field);setExpanded('');}}>{fields[field]?.name||field}</Button>)}</div>}
     <MoreInfo title="Hồ sơ & cách đối chiếu"><p><strong>Hồ sơ đang dùng:</strong> {studentProfileSummary(scores)}.</p><p className="admission-coverage">Đã đối chiếu {assessed.length} chương trình: {matched.length} khớp; {assessed.filter(m=>m.admissionMatch.status==='not-matched').length} không khớp dữ liệu hiện có; {assessed.filter(m=>m.admissionMatch.status==='unknown').length} chưa đủ dữ liệu.</p><p>Khớp phương thức/tổ hợp không đồng nghĩa đủ mọi điều kiện hoặc trúng tuyển. Xem trạng thái và nguồn trong chi tiết từng chương trình.</p><p>Thứ tự trường là gợi ý biên tập theo nhóm ngành đã chọn, không phải bảng xếp hạng chất lượng chính thức.</p></MoreInfo>
+    {extrasSummary.length>0&&<MoreInfo title="Ưu tiên & thành tích trong hồ sơ"><ul>{extrasSummary.map((item,index)=><li key={index}>{item}</li>)}</ul><p>Thông tin tự khai, chưa quy đổi thành điểm cộng/ưu tiên hoặc xác nhận đủ điều kiện của chương trình.</p><Link to="admission-scores" className="text-link">Sửa thông tin ưu tiên <ArrowRight size={15}/></Link></MoreInfo>}
       <div className="school-choice-filters panel">
         <label className="school-search-field"><span>Tìm trường</span><div className="search-input"><Search size={18}/><input value={search} aria-label="Tìm trường" placeholder="Tên trường hoặc mã trường…" onChange={e=>setSearch(e.target.value)}/></div></label>
         <SchoolFilters value={schoolFilters} onChange={setSchoolFilters}/>

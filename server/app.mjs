@@ -9,6 +9,8 @@ import { questionVersion, questionNotice } from '../data/questions.mjs';
 import { calculateResult, combinationScores, fields, interestFit, subjects } from '../shared/domain.mjs';
 import {availableStudentMethods,exclusiveSubjectGroups,profileCombinations,otherExams} from '../shared/admission-profile.mjs';
 import {registerNewsPublicRoutes,registerNewsPrivateRoutes,registerNewsDispatchRoute} from './news-subscriptions.mjs';
+import {admissionExtrasSchema} from './admission-extras-schema.mjs';
+import {hasAdmissionExtras} from '../shared/admission-extras.mjs';
 
 const scrypt = promisify(scryptCallback);
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -24,6 +26,7 @@ const admissionProfileSchema=z.object({
   confirmed:z.literal(true),
   examSubjects:z.array(z.enum(Object.keys(subjects))).max(4),
   otherScores:z.object(Object.fromEntries(Object.entries(otherExams).map(([key,exam])=>[key,z.number().min(0).max(exam.scale).optional()]))).strict(),
+  extras:admissionExtrasSchema.optional(),
 }).strict();
 const scoresSchema=z.object({subjects:subjectSchema,dgnl:z.number().min(0).max(1200).nullable(),admissionProfile:admissionProfileSchema.optional()}).strict().superRefine((body,ctx)=>{
   const p=body.admissionProfile;if(!p)return;
@@ -31,7 +34,7 @@ const scoresSchema=z.object({subjects:subjectSchema,dgnl:z.number().min(0).max(1
   if(new Set(keys).size!==keys.length|| (keys.length!==0&&(keys.length!==4||!keys.includes('math')||!keys.includes('literature'))))ctx.addIssue({code:'custom',path:['admissionProfile','examSubjects'],message:'Chọn Toán, Ngữ văn và đúng 2 môn tự chọn; hoặc không dùng điểm thi THPT.'});
   if(exclusiveSubjectGroups.some(group=>keys.filter(key=>group.includes(key)).length>1))ctx.addIssue({code:'custom',path:['admissionProfile','examSubjects'],message:'Chỉ chọn một ngoại ngữ và một định hướng Công nghệ trong kỳ thi.'});
   if(Object.keys(body.subjects).length!==keys.length||keys.some(key=>!Object.hasOwn(body.subjects,key)))ctx.addIssue({code:'custom',path:['subjects'],message:'Cần nhập điểm cho đúng các môn thi đã chọn, không thêm môn ngoài kỳ thi.'});
-  if(!availableStudentMethods(body).length)ctx.addIssue({code:'custom',path:['admissionProfile'],message:'Cần ít nhất một phương thức có điểm và dữ liệu tổ hợp nhận diện được.'});
+  if(!availableStudentMethods(body).length&&!hasAdmissionExtras(p.extras))ctx.addIssue({code:'custom',path:['admissionProfile'],message:'Cần ít nhất một phương thức có điểm hoặc thông tin ưu tiên, thành tích để lưu.'});
 });
 
 async function hashPassword(password) {

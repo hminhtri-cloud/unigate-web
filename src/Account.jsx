@@ -5,6 +5,8 @@ import { api } from './api';
 import { Button,ChoiceSteps,Empty,ErrorMessage,Link,MoreInfo,PageTitle } from './components';
 import { subjects,combinationScores } from '../shared/domain.mjs';
 import {admissionProfileReady,conflictsWithExamSubjects,otherExams,studentProfileSummary} from '../shared/admission-profile.mjs';
+import AdmissionExtras from './AdmissionExtras';
+import {admissionExtrasSummary,hasAdmissionExtras,normalizeAdmissionExtras} from '../shared/admission-extras.mjs';
 export function Scores({admissionsStep=false}){
   const {scores,setScores,notify,selectedMajors}=useApp();
   const continueToSchools=admissionsStep&&selectedMajors.length>0;
@@ -14,21 +16,23 @@ export function Scores({admissionsStep=false}){
   const [values,setValues]=useState(Object.fromEntries(Object.keys(subjects).map(k=>[k,scores.subjects[k]??''])));
   const [dgnl,setDgnl]=useState(scores.dgnl??''),[extra,setExtra]=useState(Object.fromEntries(Object.keys(otherExams).map(k=>[k,saved?.otherScores?.[k]??''])));
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [extras,setExtras]=useState(()=>normalizeAdmissionExtras(saved?.extras));
+  const hasExtras=hasAdmissionExtras(extras);
   const selected=useThpt?examSubjects:[];
   const entered=Object.fromEntries(selected.filter(k=>values[k]!=='').map(k=>[k,Number(values[k])]));
-  const body={subjects:entered,dgnl:dgnl===''?null:Number(dgnl),admissionProfile:{confirmed:true,examSubjects:selected,otherScores:Object.fromEntries(Object.entries(extra).filter(([,v])=>v!=='').map(([k,v])=>[k,Number(v)]))}};
+  const body={subjects:entered,dgnl:dgnl===''?null:Number(dgnl),admissionProfile:{confirmed:true,examSubjects:selected,otherScores:Object.fromEntries(Object.entries(extra).filter(([,v])=>v!=='').map(([k,v])=>[k,Number(v)])),...((hasExtras||saved?.extras)?{extras}:{})}};
   const preview=combinationScores(entered);
-  const dirty=!saved?.confirmed||selected.length!==saved.examSubjects.length||selected.some(k=>!saved.examSubjects.includes(k))||Object.keys(subjects).some(k=>entered[k]!==scores.subjects[k])||body.dgnl!==scores.dgnl||Object.keys(otherExams).some(k=>body.admissionProfile.otherScores[k]!==saved.otherScores?.[k]);
+  const dirty=!saved?.confirmed||selected.length!==saved.examSubjects.length||selected.some(k=>!saved.examSubjects.includes(k))||Object.keys(subjects).some(k=>entered[k]!==scores.subjects[k])||body.dgnl!==scores.dgnl||Object.keys(otherExams).some(k=>body.admissionProfile.otherScores[k]!==saved.otherScores?.[k])||JSON.stringify(extras)!==JSON.stringify(normalizeAdmissionExtras(saved?.extras));
   function toggleSubject(key){setExamSubjects(current=>current.includes(key)?current.filter(k=>k!==key):current.length<4?[...current,key]:current);}
   async function save(e){
     e.preventDefault();setError('');
     if(useThpt&&(selected.length!==4||Object.keys(entered).length!==4)){setError('Chọn đúng 4 môn thi (Toán, Ngữ văn và 2 môn tự chọn), rồi nhập đủ điểm của 4 môn.');return;}
-    if(!admissionProfileReady(body)){setError('Nhập điểm cho ít nhất một phương thức; nếu dùng THPT, cần có tổ hợp trong từ điển hiện tại.');return;}
-    setBusy(true);try{const result=await api('/scores','PUT',body);setScores(result);notify('Đã lưu điểm, môn thi, tổ hợp và phương thức xét tuyển.');if(continueToSchools)window.location.hash='#/universities';}catch(e){setError(e.message);}finally{setBusy(false);}
+    if(!admissionProfileReady(body)&&!hasExtras){setError('Nhập điểm cho ít nhất một phương thức hoặc bổ sung thông tin ưu tiên, thành tích.');return;}
+    setBusy(true);try{const result=await api('/scores','PUT',body);setScores(result);setExtras(normalizeAdmissionExtras(result.admissionProfile?.extras));notify(admissionProfileReady(result)?'Đã lưu điểm, môn thi, tổ hợp và hồ sơ xét tuyển.':'Đã lưu ưu tiên & thành tích. Bổ sung điểm thi khi có để chọn trường.');if(continueToSchools&&admissionProfileReady(result))window.location.hash='#/universities';}catch(e){setError(e.message);}finally{setBusy(false);}
   }
   return <><PageTitle title="Điểm & phương thức xét tuyển">Nhập điểm thi bạn có để tìm trường phù hợp.</PageTitle>
     <ChoiceSteps step={2}/>
-    <form onSubmit={save}>
+    <form onSubmit={save} onInvalidCapture={event=>event.target.closest('details')?.setAttribute('open','')}>
       <div className="scores-layout"><section className="panel"><h2><BookOpen size={21}/> Điểm thi THPT</h2>
         <label className="checkbox-label score-check"><input type="checkbox" checked={useThpt} onChange={e=>setUseThpt(e.target.checked)}/> Tôi dùng kết quả thi THPT</label>
         {useThpt&&<><p className="muted">Toán, Ngữ văn và 2 môn tự chọn.</p>
@@ -44,9 +48,11 @@ export function Scores({admissionsStep=false}){
         </div>
         <MoreInfo title="Lưu ý về phương thức xét tuyển"><p>ĐGNL ĐHQG-HCM, HSA, TSA và SAT là các kỳ thi khác nhau. Không tự quy đổi giữa các kỳ thi hoặc xem có ĐGNL là đã đủ điều kiện của phương thức tổng hợp/kết hợp.</p></MoreInfo>
       </div></details>
-      <ErrorMessage>{error}</ErrorMessage><div className="button-row"><Button type="submit" className="primary" busy={busy}><Save size={17}/>{continueToSchools?'Lưu hồ sơ & Chọn trường':'Lưu điểm'}</Button>{dirty&&<span className="caption">Có thay đổi chưa lưu</span>}{admissionProfileReady(scores)&&!dirty&&(!selectedMajors.length?<Link to="explore" className="button">Đến Chọn ngành <ArrowRight size={16}/></Link>:!admissionsStep&&<Link to="universities" className="button">Đến Chọn trường <ArrowRight size={16}/></Link>)}</div>
+      <AdmissionExtras value={extras} onChange={setExtras}/>
+      <ErrorMessage>{error}</ErrorMessage><div className="button-row"><Button type="submit" className="primary" busy={busy}><Save size={17}/>{continueToSchools&&admissionProfileReady(body)?'Lưu hồ sơ & Chọn trường':hasExtras?'Lưu hồ sơ':'Lưu điểm'}</Button>{dirty&&<span className="caption">Có thay đổi chưa lưu</span>}{admissionProfileReady(scores)&&!dirty&&(!selectedMajors.length?<Link to="explore" className="button">Đến Chọn ngành <ArrowRight size={16}/></Link>:!admissionsStep&&<Link to="universities" className="button">Đến Chọn trường <ArrowRight size={16}/></Link>)}</div>
     </form>
     {admissionProfileReady(scores)&&<p className="caption saved-admission-profile">Hồ sơ đã lưu: {studentProfileSummary(scores)}.</p>}
+    {hasAdmissionExtras(scores.admissionProfile?.extras)&&<MoreInfo title="Ưu tiên & thành tích đã lưu" className="saved-admission-extras"><ul>{admissionExtrasSummary(scores.admissionProfile.extras).map((item,index)=><li key={index}>{item}</li>)}</ul><p>Thông tin tự khai · Chưa quy đổi thành điểm xét tuyển.</p></MoreInfo>}
   </>;
 }
 export function Profile(){

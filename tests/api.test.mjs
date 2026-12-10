@@ -5,6 +5,8 @@ import app from '../api/index.js';
 import { query,pool } from '../server/db.mjs';
 import { questions,questionVersion } from '../data/questions.mjs';
 import { majors,universities } from '../data/catalog.mjs';
+import {emptyAdmissionExtras} from '../shared/admission-extras.mjs';
+import {admissionProfileReady} from '../shared/admission-profile.mjs';
 
 test('MySQL integration: registration, authorization, scoring, persistence and session revocation',async t=>{
   const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
@@ -79,6 +81,29 @@ test('MySQL integration: registration, authorization, scoring, persistence and s
       assert.deepEqual((await request('/scores')).data.combinations,[]);
       assert.equal((await request('/scores')).data.dgnl,null);
       await request('/scores','PUT',body);
+    });
+    await t.test('priority, awards and certificates persist privately without modifying exam marks; extras-only profiles stay incomplete for school matching',async()=>{
+      const previous=(await request('/scores')).data;
+      const extras={...emptyAdmissionExtras(),priority:{area:'KV1',group:'unknown',description:'Con thương binh'},school:{name:'THPT Kiểm Thử',province:'TP. Hồ Chí Minh',code:'001',priorityList:'vnu-hcm-149',listName:'',listYear:2026},certificates:[{type:'ielts-academic',name:'',score:'7.5',issuedOn:'2025-06-01'}],awards:[{level:'national',prize:'first',subject:'Tin học',competition:'Học sinh giỏi quốc gia',year:2025}]};
+      const body={subjects:previous.subjects,dgnl:previous.dgnl,admissionProfile:{...previous.admissionProfile,extras}};
+      assert.equal((await request('/scores','PUT',body)).status,200);
+      const reloaded=(await request('/scores')).data;
+      assert.deepEqual(reloaded.admissionProfile.extras,extras);
+      assert.deepEqual(reloaded.combinations,previous.combinations);
+      assert.deepEqual(reloaded.subjects,previous.subjects);
+      assert.equal(reloaded.dgnl,previous.dgnl);
+      assert.equal((await request('/scores','GET',undefined,otherCookie)).data.admissionProfile,null);
+      assert.equal((await request('/scores','PUT',{...body,admissionProfile:{...body.admissionProfile,extras:{...extras,priorityPoints:3}}})).status,400);
+      assert.equal((await request('/scores','PUT',{...body,admissionProfile:{...body.admissionProfile,extras:{...extras,certificates:[{...extras.certificates[0],score:'10'}]}}})).status,400);
+      assert.equal((await request('/scores')).data.admissionProfile.extras.certificates[0].score,'7.5');
+      const only={subjects:{},dgnl:null,admissionProfile:{confirmed:true,examSubjects:[],otherScores:{},extras}};
+      assert.equal((await request('/scores','PUT',only)).status,200);
+      const onlyReloaded=(await request('/scores')).data;
+      assert.equal(admissionProfileReady(onlyReloaded),false);
+      assert.deepEqual(onlyReloaded.combinations,[]);
+      assert.deepEqual(onlyReloaded.admissionProfile.extras.awards,extras.awards);
+      assert.equal((await request('/scores','PUT',{...only,admissionProfile:{...only.admissionProfile,extras:emptyAdmissionExtras()}})).status,400);
+      await request('/scores','PUT',{subjects:previous.subjects,dgnl:previous.dgnl,admissionProfile:previous.admissionProfile});
     });
     await t.test('profile updates; cross-site writes blocked; logout and password rotation revoke old sessions',async()=>{
       assert.equal((await request('/me','PUT',{name:'Test Updated',school:'THPT Test',grade:'11'})).status,200);
