@@ -1,8 +1,8 @@
 import React, {useEffect,useMemo,useState} from 'react';
-import {ArrowRight,ChevronLeft,ChevronRight,GitCompareArrows,MapPin,Search,SlidersHorizontal} from 'lucide-react';
+import {ArrowRight,ChevronLeft,ChevronRight,GitCompareArrows,Search,SlidersHorizontal} from 'lucide-react';
 import {useApp} from './context';
 import {normalize} from './api';
-import {Button,Empty,Link,MajorCard,MajorDetail,Notice,PageTitle,SourceLink} from './components';
+import {Button,Empty,Link,MajorCard,MajorDetail,MoreInfo,Notice,PageTitle,SourceLink} from './components';
 import {admissionGroup,admissionMethodLabel,emptySchoolFilters,fields,interestFit,matchesHolland,matchesSchoolFilter,partitionByAnnualTuition,schoolFiltersFromParams,sortCatalogMajors} from '../shared/domain.mjs';
 import SchoolFilters from './SchoolFilters';
 import CombinationFilter from './CombinationFilter';
@@ -64,7 +64,7 @@ export default function Explore({params}) {
     setSort('name');setTab('thpt');setShowMissing(false);
   }
   return <>
-    <PageTitle title="Tra cứu chương trình chi tiết" eyebrow="ĐIỂM CHUẨN & HỌC PHÍ" action={<Link to="universities" className="button">Quay lại Chọn trường</Link>}>Tra cứu toàn bộ danh mục tại {catalog.universities.length} trường/cơ sở, độc lập với ngành và hồ sơ xét tuyển đã chọn. Mỗi chương trình giữ đúng phương thức, thang điểm và học phí được đối chiếu.</PageTitle>
+    <PageTitle title="Tra cứu chương trình chi tiết" action={<Link to="universities" className="button">Quay lại Chọn trường</Link>}>Điểm chuẩn và học phí tại {catalog.universities.length} trường/cơ sở.</PageTitle>
     <div className="explore-layout">
       <aside className="panel filters">
         <h3><SlidersHorizontal size={18}/> Bộ lọc của bạn</h3>
@@ -72,26 +72,23 @@ export default function Explore({params}) {
         <SchoolFilters value={activeSchoolFilters} onChange={changeSchoolFilters}/>
         <label>Trường / cơ sở đào tạo<select value={university} onChange={e=>selectUniversity(e.target.value)}><option value="">Tất cả {visibleUniversities.filter(u=>matchesSchoolFilter(u,activeSchoolFilters)).length} trường</option>{[...new Set(visibleUniversities.map(u=>u.system))].map(group=><optgroup label={group} key={group}>{visibleUniversities.filter(u=>u.system===group&&matchesSchoolFilter(u,activeSchoolFilters)).map(u=><option key={u.id} value={u.id}>{u.id} – {u.name.replace('Trường Đại học ','')}</option>)}</optgroup>)}</select></label>
         <label>Học phí tối đa / năm<select value={budget} onChange={e=>setBudget(e.target.value)}><option value="">Không giới hạn</option>{[35,45,55,70].map(n=><option key={n} value={n}>{n} triệu đồng</option>)}</select></label>
-        <CombinationFilter label="Tổ hợp đã đối chiếu" options={[...new Set(sourceMajors.flatMap(m=>m.combinations))].sort().map(code=>({value:code,label:code}))} value={combo} onChange={setCombo}/>
+        <details className="more-info advanced-filters" open={Boolean(params.get('method')||params.get('applicantGroup')||params.getAll('combo').length)}><summary>Bộ lọc nâng cao{(method||applicantGroup||combo.length||verified)?' · Đang áp dụng':''}</summary><div className="more-info-content"><CombinationFilter label="Tổ hợp đã đối chiếu" options={[...new Set(sourceMajors.flatMap(m=>m.combinations))].sort().map(code=>({value:code,label:code}))} value={combo} onChange={setCombo}/>
         <label>Phương thức có dữ liệu<select value={method} onChange={e=>{setMethod(e.target.value);setShowMissing(true);}}><option value="">Tất cả phương thức</option>{[...new Set(sourceMajors.flatMap(m=>m.admissionScores.map(s=>s.method)))].map(key=><option key={key} value={key}>{admissionMethodLabel[key]||key}</option>)}</select></label>
         <label>Đối tượng xét tuyển có dữ liệu<select value={applicantGroup} onChange={e=>{setApplicantGroup(e.target.value);setShowMissing(true);}}><option value="">Tất cả đối tượng</option>{[...new Set(catalog.majors.flatMap(m=>m.admissionScores.map(s=>s.applicantGroup).filter(Boolean)))].sort().map(group=><option key={group} value={group}>{group}</option>)}</select></label>
         <label className="checkbox-label"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Chỉ nguồn chính thức</label>
-        <p className="caption">Khi lọc học phí, chương trình phù hợp mức /năm hiện trước; chương trình chưa đủ dữ liệu /năm nằm ở nhóm riêng cuối danh sách. Không tự quy đổi mức theo đợt/tín chỉ/học kỳ hoặc khóa khác.</p>
-        <p className="caption">Mã tổ hợp giữ theo công bố từng trường. Lọc tổ hợp là lọc danh mục chương trình; mức điểm áp dụng cho tổ hợp nào được ghi riêng ở từng phương thức. Bộ tính tổng môn không thay thế công thức có trọng số hoặc năng khiếu.</p>
-        <p className="caption">ĐT01/ĐT02/ĐT03 là nhóm do trường công bố. Khi các nhóm có điểm khác nhau, cần chọn nhóm trước khi xếp điểm; không tự lấy điểm ĐT01 cho mọi người.</p>
+        </div></details>
         <Button className="full" onClick={reset}>Xóa bộ lọc</Button>
-        <div className="filter-note"><MapPin size={18}/><strong>Miền Nam</strong><p>Có trường ở Đông Nam Bộ, Đồng bằng sông Cửu Long và cơ sở ĐHQG-HCM tại An Giang.</p></div>
       </aside>
       <section>
         <div className="method-tabs" role="group" aria-label="Nhóm phương thức xét điểm">
           <button type="button" className={tab==='thpt'?'active':''} aria-pressed={tab==='thpt'} onClick={()=>setTab('thpt')}><span>Điểm THPT <small>/30</small></span><b>{thptCount}</b></button>
           <button type="button" className={tab==='composite'?'active':''} aria-pressed={tab==='composite'} onClick={()=>setTab('composite')}><span>Xét tổng hợp <small>/100</small></span><b>{compositeCount}</b></button>
         </div>
-        <p className="method-caption">{tab==='thpt'?'Có điểm THPT hoặc mốc thang 30 do trường quy đổi chính thức. Điểm Cần Thơ dùng chung sau quy đổi học bạ/V-SAT.':'Điểm tổng hợp theo công thức riêng từng trường; gom theo trường, không so chéo thang 100. HCMUS có thêm cột /30 của cùng phương thức tổng hợp.'} ĐGNL vẫn hiển thị trên thẻ ngành khi có.</p>
+        <MoreInfo title="Cách đọc điểm & học phí"><p>{tab==='thpt'?'Có điểm THPT hoặc mốc thang 30 do trường quy đổi chính thức. Điểm Cần Thơ dùng chung sau quy đổi học bạ/V-SAT.':'Điểm tổng hợp theo công thức riêng từng trường; gom theo trường, không so chéo thang 100. HCMUS có thêm cột /30 của cùng phương thức tổng hợp.'} ĐGNL vẫn hiển thị trên thẻ ngành khi có.</p><p>Lọc học phí theo mức /năm, không tự đổi từ tín chỉ/học kỳ hoặc khóa khác. Chương trình thiếu dữ liệu học phí nằm ở nhóm riêng cuối danh sách.</p><p>Lọc tổ hợp theo danh mục công bố; tổ hợp áp dụng cho từng mức điểm xem trong chi tiết phương thức.</p><p>ĐT01/ĐT02/ĐT03 là nhóm do trường công bố. Cần chọn đúng đối tượng khi mức điểm giữa các nhóm khác nhau.</p></MoreInfo>
         <div className="search-toolbar"><div className="search-input"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Tìm ngành, trường, mã ngành…" aria-label="Tìm ngành hoặc trường"/></div><select aria-label="Sắp xếp ngành" value={sort} onChange={e=>setSort(e.target.value)}><option value="name">Tên ngành A–Z</option><option value="fit" disabled={!results.length}>Sở thích Holland</option><optgroup label="Lọc theo Holland của tôi"><option value="holland-cutoff-desc" disabled={!results.length}>Holland → điểm cao khi hòa</option><option value="holland-cutoff-asc" disabled={!results.length}>Holland → điểm thấp khi hòa</option></optgroup><optgroup label="Danh sách hiện tại"><option value="cutoff-desc">Điểm cao → thấp</option><option value="cutoff-asc">Điểm thấp → cao</option><option value="tuition">Học phí/năm tăng dần</option></optgroup></select></div>
         <div className="result-count"><span><strong>{filtered.length}</strong> ngành / chương trình · {tab==='thpt'?'Điểm THPT':'Xét tổng hợp'}</span>{compare.length>0&&<Link to="compare" className="text-link"><GitCompareArrows size={16}/> So sánh ({compare.length}/3)</Link>}</div>
         {sort.startsWith('holland-cutoff-')&&<Notice>Mã Holland {results[0]?.code}: lọc ngành theo nhóm mạnh nhất và một nhóm khác trong top 3 (nhóm C có thể ở vị trí bất kỳ). <strong>Xếp mức phù hợp Holland trước; khi bằng nhau mới xét điểm {tab==='thpt'?'THPT /30':'tổng hợp /100 trong cùng trường'}.</strong></Notice>}
-        {tab==='composite'&&<Notice>Điểm tổng hợp /100 của Bách khoa, UIT, HCMUS và các trường khác có công thức khác nhau. UniGate chỉ sắp điểm <strong>trong cùng trường</strong>; không quy đổi chéo giữa các trường.</Notice>}
+        {tab==='composite'&&<Notice>Các trường có công thức khác nhau. Chỉ sắp điểm <strong>trong cùng trường</strong>, không so chéo.</Notice>}
         {tab==='composite'&&!applicantGroup&&matching.some(m=>m.admissionScores.some(s=>s.applicantGroup))&&<Notice>Có trường công bố điểm theo ĐT01/ĐT02/ĐT03. Chọn <strong>Đối tượng xét tuyển có dữ liệu</strong> để xem và xếp đúng nhóm; khi các nhóm có điểm khác nhau, UniGate không tự lấy điểm của nhóm đầu tiên.</Notice>}
         {combo.some(code=>scores.combinations.some(c=>c.code===code))&&<Notice>Điểm tổ hợp của bạn: <strong>{scores.combinations.filter(c=>combo.includes(c.code)).map(c=>`${c.code}: ${c.total}/30`).join(' · ')}</strong> (chưa ưu tiên, chưa quy đổi). Đây chỉ là lọc tổ hợp, không xác nhận đủ điều kiện trúng tuyển.</Notice>}
         {filtered.length?<>

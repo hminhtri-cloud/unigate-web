@@ -19,7 +19,8 @@
     "build": "vite build",
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:ui": "playwright test --config playwright.ui.config.mjs"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

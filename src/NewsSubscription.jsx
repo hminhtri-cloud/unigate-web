@@ -23,13 +23,12 @@ export default function NewsSubscription({publisher,category,school}){
   return <>
     <section className="news-subscription" aria-labelledby="news-subscription-heading">
       <span className="news-subscription-icon" aria-hidden="true">{subscription?.enabled?<BellRing size={23}/>:<Mail size={23}/>}</span>
-      <div className="news-subscription-copy"><h2 id="news-subscription-heading">Không bỏ lỡ tin tuyển sinh bạn quan tâm</h2>
+      <div className="news-subscription-copy"><h2 id="news-subscription-heading">Nhận tin qua email</h2>
         {loading?<p role="status">Đang tải đăng ký nhận tin…</p>:subscription?.enabled?<>
           <p><strong className="news-subscribed"><Check size={15}/> {data.emailConfigured?'Đã đăng ký nhận email':'Đã lưu đăng ký · Chờ cấu hình email'}</strong></p>
-          <p>{newsPublishers[subscription.publisher]}{schoolName&&` · ${schoolName}`} · {newsTopics[subscription.category]}<br/>Gửi đến <strong>{user.email}</strong>.</p>
-        </>:<p>Chọn nguồn và chủ đề, nhận email tổng hợp khi có tin mới phù hợp. Không cần vào web kiểm tra mỗi ngày.</p>}
-        <small>Tối đa một email mỗi ngày khi có bài mới. Không gửi lại kho tin cũ khi đăng ký hoặc đổi lựa chọn.</small>
-        {data&&!data.emailConfigured&&<p className="news-email-pending">UniGate chưa cấu hình dịch vụ gửi email. Bạn vẫn có thể lưu lựa chọn; hệ thống chưa gửi thư thật.</p>}
+          <p>{newsPublishers[subscription.publisher]}{schoolName&&` · ${schoolName}`} · {newsTopics[subscription.category]}</p>
+        </>:<p>Tối đa 1 email/ngày, khi có tin mới phù hợp.</p>}
+        {data&&!data.emailConfigured&&!subscription?.enabled&&<p className="news-email-pending">Chưa bật gửi email · Có thể lưu đăng ký trước.</p>}
         {!open&&<ErrorMessage>{error}</ErrorMessage>}
       </div>
       <div className="news-subscription-actions">{error&&!data?<Button onClick={load} busy={loading}>Thử tải lại đăng ký</Button>:<>
@@ -40,12 +39,12 @@ export default function NewsSubscription({publisher,category,school}){
     {open&&<Modal title={subscription?.enabled?'Quản lý đăng ký nhận tin':'Đăng ký nhận tin tuyển sinh'} onClose={()=>{if(!busy)setOpen(false);}}>
       <form className="news-subscription-form" onSubmit={event=>{event.preventDefault();save({...draft,enabled:true});}}>
         <p>Email nhận tin: <strong className="news-recipient">{user.email}</strong></p>
+        <p className="caption">Tối đa 1 email/ngày khi có tin mới phù hợp. Không gửi lại kho tin cũ. Có thể đổi hoặc hủy bất cứ lúc nào.</p>
         <label>Nguồn tin muốn nhận<select value={draft.publisher} onChange={event=>setDraft({...draft,publisher:event.target.value,schoolId:null})}>{Object.entries(newsPublishers).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
         {draft.publisher==='school'&&<label>Trường muốn theo dõi<select value={draft.schoolId||''} onChange={event=>setDraft({...draft,schoolId:event.target.value||null})}><option value="">Tất cả trường</option>{schools.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
         <label>Chủ đề muốn nhận<select value={draft.category} onChange={event=>setDraft({...draft,category:event.target.value})}>{Object.entries(newsTopics).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
         <Button type="button" disabled={busy} onClick={()=>setDraft(currentFilters())}>Dùng bộ lọc đang xem</Button>
-        <p className="caption">Nguồn và chủ đề được kết hợp với nhau. Ví dụ: Bộ GD&ĐT + Học bổng chỉ nhận bài học bổng từ Bộ. Từ khóa tìm kiếm không dùng để đăng ký email.</p>
-        <p className="caption">Có thể đổi hoặc hủy bất cứ lúc nào tại đây, hoặc dùng liên kết hủy trong email.</p>
+        <p className="caption">Nhận bài khớp nguồn và chủ đề đã chọn; không lọc theo từ khóa tìm kiếm.</p>
         <ErrorMessage>{error}</ErrorMessage>
         <div className="news-subscription-form-actions"><Button type="button" disabled={busy} onClick={()=>setOpen(false)}>Để sau</Button><Button type="submit" className="primary" busy={busy}>{subscription?.enabled?'Lưu lựa chọn':'Xác nhận đăng ký'}</Button></div>
       </form>

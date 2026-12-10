@@ -64,6 +64,7 @@ test('save admission scores before choosing any major, then use the saved profil
   const pending=page.locator('#school-OU');
   await expect(pending).toHaveCount(1);
   await expect(pending).toContainText('Cần kiểm tra tổ hợp');
+  await page.locator('.school-options > summary').click();
   await page.getByLabel('Phương thức xét tuyển').selectOption('thpt');
   await setCombinations(page,'Tổ hợp THPT của bạn',['A01']);
   await expect(pending).toContainText('Tổ hợp A01 đang chọn chưa được xác nhận');
@@ -117,6 +118,7 @@ test('save admission scores before choosing any major, then use the saved profil
   await page.getByRole('dialog').getByRole('button',{name:'Đóng',exact:true}).click();
   await uit.getByRole('button',{name:'Chọn nguyện vọng Công nghệ thông tin',exact:true}).click();
   await expect(uit.getByRole('button',{name:'Bỏ chọn nguyện vọng Công nghệ thông tin',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.locator('.school-options > summary').click();
   await page.getByLabel('Phương thức xét tuyển').selectOption('thpt');
   await setCombinations(page,'Tổ hợp THPT của bạn',['A01']);
   expect((await schoolList.locator('.school-choice-heading > .school-badge').allTextContents()).slice(0,3)).toEqual(['UIT','HCMUT','HCMUS']);
@@ -266,6 +268,8 @@ test('complete student journey on desktop and mobile, no browser errors',async({
   await expect(itCard.locator('.choice-schools details')).toHaveAttribute('open','');
   await itCard.locator('.choice-schools summary').click();
   await page.locator('.choice-card').first().screenshot({path:'test-results/major-ordering-desktop.png'});
+  await expect(page.locator('.major-options')).not.toHaveAttribute('open','');
+  await page.locator('.major-options > summary').click();
   await page.getByLabel('Sắp xếp ngành',{exact:true}).selectOption('thpt');
   await expect(page.locator('.choice-cutoff').first()).toContainText('THPT 2026 cao nhất trong dữ liệu:');
   await expect(page.locator('.choice-cutoff a').first()).toHaveAttribute('href',/^https:\/\//);
@@ -332,6 +336,8 @@ test('complete student journey on desktop and mobile, no browser errors',async({
   await page.getByLabel('Ngữ văn',{exact:true}).fill('7.5');
   await page.getByLabel('Vật lý',{exact:true}).fill('8');
   await page.getByLabel('Tiếng Anh',{exact:true}).fill('8');
+  await expect(page.locator('.other-exams')).not.toHaveAttribute('open','');
+  await page.locator('.other-exams > summary').click();
   await page.getByLabel('Điểm ĐGNL ĐHQG-HCM (thang 1200)').fill('900');
   await expect(page.locator('.combination-list > div')).toHaveCount(4);
   await expect(page.locator('.combination-list')).not.toContainText('A00');
@@ -373,6 +379,7 @@ test('complete student journey on desktop and mobile, no browser errors',async({
   await expect(page.locator('.school-choice-card').filter({hasText:'Hoa Sen'})).toHaveCount(1);
   await expect(page.locator('.school-choice-card').filter({hasText:'Bình Dương'})).toHaveCount(1);
   await setSchoolFilter(page,'Theo khu vực');
+  await page.locator('.school-options > summary').click();
   await page.getByLabel('Phương thức xét tuyển').selectOption('thpt');
   await expect(page.locator('.school-choice-card .school-badge').filter({hasText:/^CTU$/})).toHaveCount(1);
   await expect(page.locator('#school-HSU [data-admission-status="matched"]')).toHaveCount(0);
@@ -415,6 +422,8 @@ test('complete student journey on desktop and mobile, no browser errors',async({
   await setSchoolFilter(page,'Theo bậc đào tạo','Đại học / Học viện');
   await setSchoolFilter(page,'Theo loại hình','Trường công');
   await expect(page.getByRole('button',{name:'Tra cứu chương trình chi tiết',exact:true})).toHaveCount(0);
+  await expect(page.locator('.nav-more')).not.toHaveAttribute('open','');
+  await page.locator('.nav-more > summary').click();
   const menuPaths=await page.getByRole('navigation',{name:'Điều hướng chính'}).getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
   expect(menuPaths.indexOf('#/lookup')).toBe(menuPaths.indexOf('#/compare')+1);
   await page.getByRole('navigation',{name:'Điều hướng chính'}).getByRole('link',{name:'Tra cứu chương trình chi tiết',exact:true}).click();
@@ -576,6 +585,8 @@ test('complete student journey on desktop and mobile, no browser errors',async({
   await expect(page.getByLabel('Trường / cơ sở đào tạo').locator('option[value="CTTC"]')).toHaveCount(0);
   await expect(page.getByLabel('Trường / cơ sở đào tạo').locator('option[value="RMIT-SGS"]')).toHaveCount(1);
   await page.getByLabel('Trường / cơ sở đào tạo').selectOption('HCMUNRE');
+  await expect(page.locator('.advanced-filters')).not.toHaveAttribute('open','');
+  await page.locator('.advanced-filters > summary').click();
   await page.getByLabel('Phương thức có dữ liệu').selectOption('transcript');
   await page.getByLabel('Tìm ngành hoặc trường').fill('Công nghệ kỹ thuật hóa học');
   await expect(page.locator('.major-card')).toHaveCount(1);

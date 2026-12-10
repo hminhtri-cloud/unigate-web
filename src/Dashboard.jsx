@@ -1,18 +1,26 @@
-import React,{useState} from 'react';
-import { ArrowRight,ArrowUpRight,BookOpen,Bookmark,CheckCircle2,Compass,GraduationCap,Sparkles,Target } from 'lucide-react';
-import { useApp } from './context';
-import { Link,PageTitle,MajorCard,MajorDetail,Empty } from './components';
-import { interestFit,groups } from '../shared/domain.mjs';
+import React from 'react';
+import {ArrowRight,BookOpen,Bookmark,CheckCircle2,Compass,GraduationCap,Newspaper,UserRound} from 'lucide-react';
+import {useApp} from './context';
+import {Link,PageTitle} from './components';
+import {admissionProfileReady} from '../shared/admission-profile.mjs';
+
 export default function Dashboard(){
-  const {user,catalog,results,wishes,scores}=useApp(),[detail,setDetail]=useState(null);
-  const latest=results[0],name=user.name.split(' ').at(-1);
-  const recommended=latest?catalog.majors.map(m=>({...m,fit:interestFit(latest.scores,m.holland)})).sort((a,b)=>b.fit-a.fit||a.name.localeCompare(b.name,'vi')).slice(0,3):[];
-  const steps=[{title:'Khám phá bản thân',desc:'Làm trắc nghiệm Holland',to:'holland',done:results.length>0},{title:'Hiểu năng lực học tập',desc:'Cập nhật điểm các môn',to:'scores',done:Object.keys(scores.subjects).length>0},{title:'Tạo danh sách của bạn',desc:'Lưu những ngành bạn quan tâm',to:'wishes',done:wishes.length>0}];
-  return <><PageTitle title={`Chào ${name}, hôm nay bạn muốn khám phá gì?`} eyebrow="MỖI NGÀY, GẦN HƠN VỚI ƯỚC MƠ">Một bước nhỏ hôm nay, một hướng đi rõ ràng hơn ngày mai.</PageTitle>
-    <section className="hero"><div className="hero-copy"><span className="pill"><Sparkles size={14}/> HÀNH TRÌNH BẮT ĐẦU TỪ BẠN</span><h2>Ngành học phù hợp<br/>bắt đầu từ <em>hiểu chính mình.</em></h2><p>Khám phá sở thích, tìm hiểu ngành học và kết nối với các trường tại TP.HCM và ĐHQG-HCM.</p><Link className="button primary" to={latest?'results':'holland'}>{latest?'Khám phá kết quả của bạn':'Khám phá bản thân ngay'}<ArrowRight size={17}/></Link><span className="hero-note">60 câu hỏi · Khoảng 10–15 phút · Lưu tiến trình</span></div><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="art-center"><GraduationCap size={80} strokeWidth={1.1}/><span>YOUR NEXT CHAPTER</span></div><div className="float-card float-one"><Compass size={22}/><span>Hiểu bản thân<strong>Khám phá tiềm năng</strong></span></div><div className="float-card float-two"><Target size={22}/><span>Đúng hướng đi<strong>Tự tin lựa chọn</strong></span></div><span className="art-star">✦</span></div></section>
-    <div className="stats-grid">{[[GraduationCap,catalog.universities.length,'Trường/cơ sở đại học','TP.HCM · Cần Thơ · các tỉnh miền Nam'],[BookOpen,catalog.majors.length,'Ngành & chương trình','Có liên kết nguồn tham khảo'],[Compass,results.length,'Lần khám phá bản thân',latest?`Mã gần nhất: ${latest.code}`:'Bắt đầu tìm hiểu chính mình'],[Bookmark,wishes.length,'Nguyện vọng đã lưu','Kế hoạch của riêng bạn']].map(([Icon,value,label,note])=><div className="stat-card" key={label}><span className="stat-icon"><Icon size={21}/></span><div><strong>{value}</strong><h3>{label}</h3><small>{note}</small></div></div>)}</div>
-    <div className="dashboard-columns"><section className="panel"><div className="section-heading"><h2>Lộ trình của bạn</h2><span className="muted">{steps.filter(s=>s.done).length}/3 bước</span></div><div className="journey">{steps.map((step,i)=><Link key={step.to} to={step.to} className={`journey-step ${step.done?'done':''}`}><span className="step-number">{step.done?<CheckCircle2 size={20}/>:String(i+1).padStart(2,'0')}</span><div><h3>{step.title}</h3><p>{step.desc}</p></div><ArrowUpRight size={18}/></Link>)}</div></section><section className="panel discover-panel"><span className="eyebrow">MỘT CHÚT CẢM HỨNG</span><h2>Tương lai không có<br/>một đáp án duy nhất.</h2><p>{latest?`Nhóm ${groups[latest.code[0]].name.toLowerCase()} đang nổi bật trong kết quả của bạn. Hãy thử một hoạt động nhỏ để hiểu sở thích đó rõ hơn.`:'Bạn không cần biết ngay mình sẽ trở thành ai. Hãy bắt đầu bằng những điều khiến bạn tò mò.'}</p><Link to="explore" className="text-link">Chọn ngành rồi chọn trường <ArrowRight size={16}/></Link></section></div>
-    <div className="section-heading"><div><h2>{latest?'Một vài ngành để bạn bắt đầu':'Khám phá thế giới ngành học'}</h2><p className="muted">{latest?'Gợi ý từ sở thích, không phải kết luận về năng lực hoặc cơ hội trúng tuyển.':'Từ công nghệ đến nhân văn, luôn có điều mới để tìm hiểu.'}</p></div><Link to="explore" className="text-link">Xem tất cả <ArrowRight size={16}/></Link></div>
-    {latest?<div className="major-grid">{recommended.map(m=><MajorCard key={m.id} major={m} fit={m.fit} onDetail={setDetail}/>)}</div>:<div className="quick-fields">{[['it','⌘','Máy tính & CNTT'],['business','↗','Kinh tế & Quản lý'],['social','◎','Xã hội & Nhân văn'],['health','✚','Khoa học sức khỏe']].map(([field,icon,name])=><Link key={field} to={`explore?field=${field}`}><span>{icon}</span><h3>{name}</h3><small>Tìm ngành và trường <ArrowRight size={13}/></small></Link>)}</div>}
-    {detail&&<MajorDetail major={detail} onClose={()=>setDetail(null)}/>}</>;
+  const {user,results,wishes,scores,selectedMajors}=useApp();
+  const hasScores=admissionProfileReady(scores);
+  const steps=[
+    {title:'Chọn ngành',to:'explore',Icon:BookOpen,done:selectedMajors.length>0,description:selectedMajors.length?`${selectedMajors.length} ngành đã chọn`:'Tìm ngành bạn quan tâm'},
+    {title:'Nhập điểm',to:'admission-scores',Icon:UserRound,done:hasScores,description:hasScores?'Đã lưu hồ sơ điểm':'Điểm thi và phương thức xét tuyển'},
+    {title:'Chọn trường',to:'universities',Icon:GraduationCap,done:wishes.length>0,description:wishes.length?`${wishes.length} nguyện vọng đã lưu`:'Xem trường và lưu nguyện vọng'},
+  ];
+  const next=steps.find(step=>!step.done);
+  return <div className="dashboard-simple">
+    <PageTitle title={`Chào ${user.name.split(' ').at(-1)} 👋`}>Cùng tìm ngành và trường phù hợp với bạn.</PageTitle>
+    <section className="next-action">
+      <div><span className="pill">{next?'BƯỚC TIẾP THEO':'KẾ HOẠCH CỦA BẠN'}</span><h2>{next?next.title:'Xem lại nguyện vọng'}</h2><p>{next?next.description:'Sắp xếp những lựa chọn bạn muốn theo đuổi.'}</p><Link to={next?.to||'wishes'} className="button primary">{next?'Tiếp tục':'Mở nguyện vọng'} <ArrowRight size={18}/></Link></div>
+      <GraduationCap className="next-action-art" size={128} strokeWidth={1} aria-hidden="true"/>
+    </section>
+    <section className="simple-journey" aria-label="Lộ trình chọn ngành và trường">{steps.map(({title,to,Icon,done,description},index)=><Link to={to} className="journey-card" key={to}><div className="journey-card-top"><span className="stat-icon"><Icon size={22}/></span><span>{done?<CheckCircle2 size={19} aria-label="Đã hoàn thành"/>:`0${index+1}`}</span></div><h2>{title}</h2><p>{description}</p><ArrowRight size={18}/></Link>)}</section>
+    <section className="dashboard-extras" aria-label="Khám phá thêm"><Link to={results.length?'results':'holland'}><Compass size={23}/><div><h2>{results.length?'Kết quả Holland':'Chưa biết chọn ngành nào?'}</h2><p>{results.length?'Xem gợi ý theo sở thích':'Thử bài Holland · 10–15 phút'}</p></div><ArrowRight size={18}/></Link><Link to="news"><Newspaper size={23}/><div><h2>Tin tuyển sinh</h2><p>Cập nhật từ Bộ và các trường</p></div><ArrowRight size={18}/></Link></section>
+    {wishes.length>0&&<Link to="wishes" className="text-link"><Bookmark size={17}/> {wishes.length} nguyện vọng đã lưu <ArrowRight size={16}/></Link>}
+  </div>;
 }

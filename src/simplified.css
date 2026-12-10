@@ -1,0 +1,147 @@
+/* Keep the next action prominent; explanations stay behind native disclosures. */
+.workspace main{max-width:1360px;margin:0 auto;padding-bottom:40px}
+.page-title{margin-bottom:24px}
+.page-title h1{font-size:28px;line-height:1.35}
+.page-title p{font-size:14px;line-height:1.65;max-width:650px;color:#647b8c}
+.topbar{height:72px}
+.topbar>div>span{font-size:15px;font-weight:600;color:#456277}
+.sidebar-brand{padding-bottom:28px}
+.nav-more{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.nav-more summary{cursor:pointer;padding:12px 14px;font-size:13px;color:#647b8c;min-height:44px}
+.nav-more[open] summary{margin-bottom:8px}
+.nav-more a{margin-bottom:5px}
+.more-info{margin:6px 0 14px;color:#647b8c;font-size:13px;min-width:0}
+.more-info>summary{cursor:pointer;min-height:44px;padding:10px 0;color:#42718e;font-weight:550;overflow-wrap:anywhere}
+.more-info-content{padding:12px 16px;border-left:2px solid #d8e8f3;background:#f5f9fc;border-radius:0 8px 8px 0;line-height:1.75;overflow-wrap:anywhere}
+.more-info-content>p:last-child{margin-bottom:0}
+.more-info summary:focus-visible,.other-exams>summary:focus-visible,.nav-more summary:focus-visible{outline:3px solid #70bdec;outline-offset:3px;border-radius:6px}
+.next-action{display:flex;align-items:center;justify-content:space-between;gap:32px;background:linear-gradient(115deg,#e6f3fd,#f0f8fd);border:1px solid #d9eaf6;border-radius:18px;padding:36px 40px;margin-bottom:24px}
+.next-action h2{font-size:34px;letter-spacing:-.8px;margin:16px 0 10px}
+.next-action p{font-size:15px;color:#617e93;margin-bottom:24px}
+.next-action .pill{font-size:11px;letter-spacing:.8px}
+.next-action-art{color:#85b9d7;margin-right:24px;flex-shrink:0}
+.simple-journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:28px}
+.journey-card{display:block;position:relative;border:1px solid var(--border);border-radius:14px;padding:24px;background:#fff;min-width:0;transition:border-color .15s,box-shadow .15s}
+.journey-card:hover{border-color:#9bcbe4;box-shadow:0 5px 20px #235f8510}
+.journey-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;color:#7194a9}
+.journey-card h2{font-size:19px;margin-bottom:9px}
+.journey-card p{font-size:13px;color:#6b8293;margin:0 26px 0 0}
+.journey-card>svg{position:absolute;right:22px;bottom:25px;color:#5996b9}
+.dashboard-extras{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.dashboard-extras>a{display:flex;align-items:center;gap:16px;padding:22px;border:1px solid var(--border);background:#fff;border-radius:12px;min-width:0}
+.dashboard-extras>a:hover{border-color:#9bcbe4}
+.dashboard-extras>a>svg{color:#5b93b5}
+.dashboard-extras>a>svg:last-child{margin-left:auto}
+.dashboard-extras h2{font-size:15px;margin-bottom:5px}
+.dashboard-extras p{font-size:13px;color:#718797;margin:0}
+.choice-step{gap:10px;margin-bottom:24px}
+.choice-step a,.choice-step strong{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:550}
+.choice-step strong{background:#e5f3fc}
+.optional-holland{margin:0 0 20px;font-size:13px}
+.major-choice-filters{align-items:end}
+.major-choice-filters>.major-options{flex:0 0 100%;margin:0}
+.major-options>.more-info-content{display:flex;align-items:end;gap:20px;flex-wrap:wrap}
+.major-options>.more-info-content>.checkbox-label{min-height:44px;align-items:center}
+.major-options .major-sort{flex:1 1 220px;min-width:0}
+.selection-summary{padding:20px 24px;background:#fff;border-color:#d3e5f1}
+.selection-summary strong{font-size:15px}
+.major-field-toggle{padding-top:22px;padding-bottom:22px}
+.major-field-title{font-size:19px}
+.major-field-copy{gap:5px}
+.major-field-content>.caption{font-size:12px}
+.major-field-content .choice-grid{padding-top:16px}
+.choice-card .choice-name h3{font-size:17px}
+.choice-card .choice-schools{font-size:13px}
+.school-choice-card{padding:24px}
+.school-choice-card[hidden]{display:none}
+.load-more-schools{display:flex;margin:22px auto 0;min-width:220px}
+.school-choice-heading h2{font-size:19px;line-height:1.5}
+.school-choice-heading .caption{font-size:13px;line-height:1.7}
+.school-choice-card>.more-info{margin:8px 0 16px}
+.school-choice-card .button-row{gap:10px}
+.school-choice-card .school-program-group{margin-top:12px}
+.school-choice-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.school-choice-filters>.school-options{grid-column:1/-1;margin:0}
+.school-options>.more-info-content{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.school-options label,.school-options .school-multiselect{margin:0;min-width:0}
+.school-options select{margin-top:6px}
+.school-options .school-multiselect{max-width:none}
+.other-exams>summary{cursor:pointer;font-size:18px;font-weight:650;color:#294b63;min-height:44px;line-height:1.6}
+.other-exams>summary>span{font-size:13px;font-weight:400;color:#6b8293;margin-left:12px}
+.other-exams-content{padding-top:20px}
+.other-exams-content>p{font-size:13px;color:#6b8293}
+.advanced-filters{grid-column:1/-1;margin:0 0 18px}
+.advanced-filters .more-info-content{padding:12px}
+.advanced-filters label{font-size:13px}
+.filters .advanced-filters .school-multiselect{margin-bottom:18px}
+.news-subscription{padding:18px 20px;align-items:center;gap:14px}
+.news-subscription h2{font-size:16px;margin-bottom:4px}
+.news-subscription p{margin-bottom:0}
+.news-subscription-copy{flex-basis:240px}
+.news-subscription .news-email-pending{margin-top:5px}
+.news-card>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.75}
+.news-card .news-excerpt-label{font-size:11px}
+.news-card-footer>span{font-size:12px}
+.news-category,.news-card-meta time{font-size:12px}
+.major-card .field-label,.major-card .school-name{font-size:12px}
+.major-facts small{font-size:12px}
+.major-facts strong{font-size:14px}
+.major-tags>span{font-size:11px}
+.admission-scores.compact>div>span{font-size:12px}
+.admission-scores.compact strong{font-size:13px}
+.cutoff-fact>.muted{font-size:12px}
+.card-footer .text-link{font-size:13px;min-height:44px}
+.auth-story .story-features{gap:18px}
+@media(max-width:960px){
+  .simple-journey{gap:12px}
+  .journey-card{padding:20px 16px}
+  .journey-card p{margin-right:0}
+  .journey-card>svg{display:none}
+  .dashboard-extras{grid-template-columns:1fr;gap:12px}
+  .next-action{padding:30px}
+  .next-action-art{width:100px;margin-right:0}
+}
+@media(max-width:700px){
+  .workspace main{padding:24px 17px 32px}
+  .page-title h1{font-size:25px}
+  .page-title p{font-size:14px}
+  .next-action{padding:26px 22px;gap:12px}
+  .next-action h2{font-size:28px}
+  .next-action p{font-size:14px}
+  .next-action-art{display:none}
+  .simple-journey{grid-template-columns:1fr;gap:12px}
+  .journey-card{padding:18px 20px 18px 78px}
+  .journey-card-top{margin:0}
+  .journey-card-top .stat-icon{position:absolute;left:20px;top:23px;display:flex;width:38px;height:38px}
+  .journey-card-top>span:last-child{position:absolute;right:18px;top:20px;font-size:12px}
+  .journey-card h2{font-size:17px;padding-right:24px;margin-bottom:5px}
+  .journey-card p{font-size:13px}
+  .dashboard-extras>a{padding:18px;gap:12px}
+  .choice-step{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:12px}
+  .choice-step>span{display:none}
+  .choice-step a,.choice-step strong{padding:8px 3px;text-align:center}
+  .selection-summary{padding:18px}
+  .major-choice-filters>.major-options{grid-column:1/-1}
+  .major-options>.more-info-content{display:grid;grid-template-columns:1fr;gap:12px}
+  .major-field-title{font-size:18px}
+  .major-field-meta{font-size:12px}
+  .school-choice-card{padding:20px}
+  .school-choice-heading h2{font-size:18px}
+  .school-choice-card .button-row>.button{flex:1 1 160px}
+  .school-choice-filters{grid-template-columns:1fr 1fr}
+  .school-options>.more-info-content{grid-template-columns:1fr}
+  .other-exams>summary>span{display:block;margin:4px 0 0 18px}
+  .major-grid:not(.explore-grid),.explore-grid{grid-template-columns:1fr}
+  .major-card h3{font-size:18px}
+  .major-facts{flex-direction:row;flex-wrap:wrap;gap:16px}
+  .major-facts .cutoff-fact{flex-basis:100%}
+  .news-subscription-actions{width:100%}
+  .news-subscription-icon{width:36px;height:36px}
+  .news-subscription-copy{flex-basis:180px}
+  .filters>.more-info{grid-column:1/-1}
+}
+@media(max-width:390px){.school-choice-filters{grid-template-columns:1fr}}
+@media print{
+  .more-info>.more-info-content,.other-exams>.other-exams-content{display:block!important}
+  .more-info{break-inside:avoid}
+}

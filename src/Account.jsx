@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import { ArrowRight,BookOpen,Save,ShieldCheck,UserRound } from 'lucide-react';
 import { useApp } from './context';
 import { api } from './api';
-import { Button,ChoiceSteps,Empty,ErrorMessage,Link,Notice,PageTitle } from './components';
+import { Button,ChoiceSteps,Empty,ErrorMessage,Link,MoreInfo,PageTitle } from './components';
 import { subjects,combinationScores } from '../shared/domain.mjs';
 import {admissionProfileReady,conflictsWithExamSubjects,otherExams,studentProfileSummary} from '../shared/admission-profile.mjs';
 export function Scores({admissionsStep=false}){
@@ -26,24 +26,24 @@ export function Scores({admissionsStep=false}){
     if(!admissionProfileReady(body)){setError('Nhập điểm cho ít nhất một phương thức; nếu dùng THPT, cần có tổ hợp trong từ điển hiện tại.');return;}
     setBusy(true);try{const result=await api('/scores','PUT',body);setScores(result);notify('Đã lưu điểm, môn thi, tổ hợp và phương thức xét tuyển.');if(continueToSchools)window.location.hash='#/universities';}catch(e){setError(e.message);}finally{setBusy(false);}
   }
-  return <><PageTitle title="Điểm & phương thức xét tuyển" eyebrow="HỒ SƠ ĐIỂM SỐ">Bạn có thể nhập và lưu điểm trước hoặc sau khi chọn ngành. UniGate dùng môn thi, điểm THPT và các kỳ thi bạn có để đối chiếu chương trình khi chọn trường.</PageTitle>
+  return <><PageTitle title="Điểm & phương thức xét tuyển">Nhập điểm thi bạn có để tìm trường phù hợp.</PageTitle>
     <ChoiceSteps step={2}/>
     <form onSubmit={save}>
       <div className="scores-layout"><section className="panel"><h2><BookOpen size={21}/> Điểm thi THPT</h2>
         <label className="checkbox-label score-check"><input type="checkbox" checked={useThpt} onChange={e=>setUseThpt(e.target.checked)}/> Tôi dùng kết quả thi THPT</label>
-        {useThpt&&<><p className="muted">Hồ sơ thi 4 môn: Toán, Ngữ văn và đúng 2 môn tự chọn. Chỉ các môn đã chọn mới được dùng tạo tổ hợp, không lấy điểm học bạ thay điểm thi.</p>
+        {useThpt&&<><p className="muted">Toán, Ngữ văn và 2 môn tự chọn.</p>
           <fieldset className="exam-subjects"><legend>Môn thi của bạn · đã chọn {selected.length}/4</legend>{Object.entries(subjects).map(([key,name])=><label className="score-check" key={key}><input type="checkbox" aria-label={`Thi ${name}`} checked={selected.includes(key)} disabled={['math','literature'].includes(key)||(!selected.includes(key)&&selected.length>=4)||conflictsWithExamSubjects(key,selected)} onChange={()=>toggleSubject(key)}/>{name}{['math','literature'].includes(key)?' · bắt buộc':''}</label>)}</fieldset>
           <div className="subject-inputs">{selected.map(key=><label key={key}>{subjects[key]}<input type="number" min="0" max="10" step="0.01" required value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))} placeholder="Điểm thi /10"/></label>)}</div></>}
         {!useThpt&&<p className="caption">Bạn có thể lọc bằng các kỳ thi khác bên dưới; không sử dụng tổ hợp điểm THPT.</p>}
-      </section><section className="panel"><h2>Tổ hợp từ môn thi đã chọn</h2><p className="muted">Chỉ nhận diện mã tổ hợp trong từ điển UniGate. Tổng 3 môn chưa cộng ưu tiên, nhân hệ số hoặc quy đổi; không tự thêm môn năng khiếu hay chứng chỉ.</p>
+      </section><section className="panel"><h2>Tổ hợp của bạn</h2><p className="muted">Tổng 3 môn, chưa cộng ưu tiên hoặc quy đổi.</p>
         {preview.length?<div className="combination-list">{preview.map(c=><div key={c.code}><div><strong>{c.code}</strong><small>{c.subjects.map(k=>subjects[k]).join(' · ')}</small></div><b>{c.total.toFixed(2)}<small>/30</small></b></div>)}</div>:<Empty title="Chưa có tổ hợp THPT">Chọn môn thi và nhập đủ điểm để xem các tổ hợp nhận diện được.</Empty>}
       </section></div>
-      <section className="panel"><h2>Điểm các kỳ thi khác</h2><p className="caption">Nhập kỳ thi bạn thực sự có điểm; để trống các kỳ thi không tham gia. Mỗi kỳ thi được lưu riêng và giữ đúng thang điểm.</p>
+      <details className="panel other-exams" open={!useThpt||dgnl!==''||Object.values(extra).some(value=>value!=='')}><summary>Điểm các kỳ thi khác <span>ĐGNL · HSA · TSA · SAT</span></summary><div className="other-exams-content"><p>Chỉ nhập kỳ thi bạn đã có điểm.</p>
         <div className="other-exam-inputs"><label>Điểm ĐGNL ĐHQG-HCM (thang 1200)<input type="number" min="0" max="1200" step="0.01" value={dgnl} onChange={e=>setDgnl(e.target.value)} placeholder="Chưa có điểm"/></label>
           {Object.entries(otherExams).map(([key,exam])=><label key={key}>{exam.label} (thang {exam.scale})<input type="number" min="0" max={exam.scale} step="0.01" value={extra[key]} onChange={e=>setExtra(v=>({...v,[key]:e.target.value}))} placeholder="Chưa có điểm"/></label>)}
         </div>
-        <Notice>ĐGNL ĐHQG-HCM, HSA, TSA và SAT là các kỳ thi khác nhau. Không tự quy đổi giữa các kỳ thi hoặc xem có ĐGNL là đã đủ điều kiện của phương thức tổng hợp/kết hợp.</Notice>
-      </section>
+        <MoreInfo title="Lưu ý về phương thức xét tuyển"><p>ĐGNL ĐHQG-HCM, HSA, TSA và SAT là các kỳ thi khác nhau. Không tự quy đổi giữa các kỳ thi hoặc xem có ĐGNL là đã đủ điều kiện của phương thức tổng hợp/kết hợp.</p></MoreInfo>
+      </div></details>
       <ErrorMessage>{error}</ErrorMessage><div className="button-row"><Button type="submit" className="primary" busy={busy}><Save size={17}/>{continueToSchools?'Lưu hồ sơ & Chọn trường':'Lưu điểm'}</Button>{dirty&&<span className="caption">Có thay đổi chưa lưu</span>}{admissionProfileReady(scores)&&!dirty&&(!selectedMajors.length?<Link to="explore" className="button">Đến Chọn ngành <ArrowRight size={16}/></Link>:!admissionsStep&&<Link to="universities" className="button">Đến Chọn trường <ArrowRight size={16}/></Link>)}</div>
     </form>
     {admissionProfileReady(scores)&&<p className="caption saved-admission-profile">Hồ sơ đã lưu: {studentProfileSummary(scores)}.</p>}
