@@ -1,8 +1,26 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-07T08:19:06.502Z",
+  "updatedAt": "2026-12-10T14:31:19.473Z",
   "articles": [
+    {
+      "id": "cttc-1087d33432bb9ff1",
+      "sourceId": "CTTC",
+      "sourceName": "Trường Cao đẳng Kỹ thuật Cao Thắng",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-10",
+      "title": "Cựu sinh viên về trường hỗ trợ 250 triệu đồng học bổng",
+      "summary": "Ngày 4-12, Báo Tuổi Trẻ phối hợp với Trường Cao đẳng Kỹ thuật Cao Thắng tổ chức chương trình trao học bổng hỗ trợ sinh viên năm cuối vượt khó. Đây là dịp kết nối các thế hệ sinh viên, lan tỏa tinh thần sẻ chia và tiếp nối trách nhiệm của những người đi trước đối với thế hệ đàn em.",
+      "summaryKind": "source-excerpt",
+      "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "e4cf141d7915e00d0f7dcb37b7f7a971619907a1f23ad6a21e2b4e29af5fce0f",
+      "verifiedAt": "2026-12-10T14:31:19.473Z",
+      "discoveredAt": "2026-12-10T14:31:19.473Z"
+    },
     {
       "id": "tvu-2d01718b92729851",
       "sourceId": "TVU",
@@ -20,6 +38,24 @@
       "contentHash": "6f4bd9f1566cf1b5d0ac86d5f9661ea20a8a36da566fbd77f7184aa4436080be",
       "verifiedAt": "2026-12-07T08:19:06.502Z",
       "discoveredAt": "2026-12-07T08:19:06.502Z"
+    },
+    {
+      "id": "cttc-e628c48a034dd9a5",
+      "sourceId": "CTTC",
+      "sourceName": "Trường Cao đẳng Kỹ thuật Cao Thắng",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-04",
+      "title": "Điện thoại tư vấn tuyển sinh",
+      "summary": "Thí sinh, phụ huynh vui lòng liên hệ điện thoại trong giờ hành chính 7h30 đến 11h30 và 13h30 đến 16h30 mặc dù chúng tôi sẵn sàng hỗ trợ 24/24 nhưng sau thời gian trên việc hỗ trợ có thể gặp khó khăn do không có thiết bị để xử lý.",
+      "summaryKind": "source-excerpt",
+      "url": "https://caothang.edu.vn/dien-thoai-tu-van-tuyen-sinh.html",
+      "category": "overview",
+      "draft": false,
+      "contentHash": "431363c552a52204f0007cdce55df2002d0d7db5025dd204205c44584bc6a08a",
+      "verifiedAt": "2026-12-10T14:31:19.473Z",
+      "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
       "id": "ydsg-8c1366797cf1ce03",
