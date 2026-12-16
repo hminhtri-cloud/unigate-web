@@ -1,8 +1,44 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-15T19:35:13.889Z",
+  "updatedAt": "2026-12-16T11:45:54.892Z",
   "articles": [
+    {
+      "id": "hcmute-dba132b94b060395",
+      "sourceId": "HCMUTE",
+      "sourceName": "Trường Đại học Công nghệ Kỹ thuật Thành phố Hồ Chí Minh",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-15",
+      "title": "05 sinh viên HCM-UTE nhận học bổng “Chắp cánh ước mơ” đợt 02 năm 2026",
+      "summary": "Chiều ngày 15/12/2026, Trường Đại học Công nghệ Kỹ thuật TP.HCM (HCM-UTE, tiền thân là Trường Đại học Sư phạm Kỹ thuật TP.HCM) phối hợp với Trường Đại học Bách...",
+      "summaryKind": "source-excerpt",
+      "url": "https://hcmute.edu.vn/bai-viet/05-sinh-vien-hcm-ute-nhan-hoc-bong-chap-canh-uoc-mo-dot-02-nam-2026",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "f1b6468babc798d8693036656e206c054a21cce102c0b4dc7595241d6d438703",
+      "verifiedAt": "2026-12-16T11:45:54.892Z",
+      "discoveredAt": "2026-12-16T11:45:54.892Z"
+    },
+    {
+      "id": "hotec-b595a0b285dc181d",
+      "sourceId": "HOTEC",
+      "sourceName": "Trường Cao đẳng Kinh tế – Kỹ thuật TP. Hồ Chí Minh",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-14",
+      "title": "TDNC Tổ chức Hội nghị Tổng kết công tác tuyển sinh năm 2026 và Triển khai nhiệm vụ năm 2027",
+      "summary": "Nhằm đánh giá toàn diện kết quả đạt được, rút ra bài học kinh nghiệm từ thực tiễn năm 2026 và thống nhất giải pháp bứt phá cho giai đoạn mới, Trường Cao đẳng Trần Đại Nghĩa đã tổ chức Hội nghị Tổng kết công tác tuyển sinh năm 2026 và triển khai nhiệm vụ…",
+      "summaryKind": "source-excerpt",
+      "url": "https://ktkthcm.edu.vn/tdnc-to-chuc-hoi-nghi-tong-ket-cong-tac-tuyen-sinh-nam-2026-va-trien-khai-nhiem-vu-nam-2027/",
+      "category": "overview",
+      "draft": false,
+      "contentHash": "658d2663c62de28e73e3eeaf9992fca71d1940a910f073f6a54ec3aab981babd",
+      "verifiedAt": "2026-12-16T11:45:54.892Z",
+      "discoveredAt": "2026-12-16T11:45:54.892Z"
+    },
     {
       "id": "cttc-1087d33432bb9ff1",
       "sourceId": "CTTC",
@@ -17,8 +53,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "b47153308bcef81a116ac19310f2b9b462796b74a072a3cafacd43cf4f8645aa",
-      "verifiedAt": "2026-12-15T19:35:13.889Z",
+      "contentHash": "5e67eb2a999f4d24edbdbff27127c354b638280fa9ccae3601662d116d1d66ec",
+      "verifiedAt": "2026-12-16T11:45:54.892Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
