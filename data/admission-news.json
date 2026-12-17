@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-16T11:45:54.892Z",
+  "updatedAt": "2026-12-17T05:56:12.797Z",
   "articles": [
     {
       "id": "hcmute-dba132b94b060395",
@@ -53,8 +53,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "5e67eb2a999f4d24edbdbff27127c354b638280fa9ccae3601662d116d1d66ec",
-      "verifiedAt": "2026-12-16T11:45:54.892Z",
+      "contentHash": "d7a19f212fd1b51b4107973da1ee4e657fe58a0ad31e742688712db479ad1097",
+      "verifiedAt": "2026-12-17T05:56:12.797Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
