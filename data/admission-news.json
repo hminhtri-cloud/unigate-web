@@ -1,8 +1,26 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-20T05:06:32.860Z",
+  "updatedAt": "2026-12-21T05:44:33.608Z",
   "articles": [
+    {
+      "id": "uit-da2a003eaad8a7ec",
+      "sourceId": "UIT",
+      "sourceName": "Trường Đại học Công nghệ Thông tin",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-20",
+      "title": "UIT cập nhật danh sách dự kiến nhận học bổng học kỳ 1 năm học 2026–2027",
+      "summary": "UITers ơi, danh sách dự kiến nhận các loại học bổng học kỳ 1, năm học 2026–2027 đã được Phòng Công tác Sinh viên cập nhật. Các bạn nhanh chóng kiểm tra thông...",
+      "summaryKind": "source-excerpt",
+      "url": "https://www.uit.edu.vn/bai-viet/uit-cap-nhat-danh-sach-du-kien-nhan-hoc-bong-hoc-ky-1-nam-hoc-2026-2027",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "fbeac9e9710b6edaffaab4a1954569c47861bef3f613f925e45f3fb87a648d3d",
+      "verifiedAt": "2026-12-21T05:44:33.608Z",
+      "discoveredAt": "2026-12-21T05:44:33.608Z"
+    },
     {
       "id": "hcmute-dba132b94b060395",
       "sourceId": "HCMUTE",
@@ -53,8 +71,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "2f736a0866ec1c9342fc7c4092d6127f8cc6f7e3e7e0e5ea586855f65429d5e6",
-      "verifiedAt": "2026-12-20T05:06:32.860Z",
+      "contentHash": "23eefd60ff26a97cee22ec996f3b30a0e0b53e527090422ab00ab86228048820",
+      "verifiedAt": "2026-12-21T05:44:33.608Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
