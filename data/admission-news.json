@@ -1,8 +1,26 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-22T06:47:11.874Z",
+  "updatedAt": "2026-12-23T06:05:50.950Z",
   "articles": [
+    {
+      "id": "cttc-b0667a41427cff8e",
+      "sourceId": "CTTC",
+      "sourceName": "Trường Cao đẳng Kỹ thuật Cao Thắng",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-22",
+      "title": "Trao 20 suất học bổng AutoTech 2026 cho sinh viên Khoa Cơ khí Động lực",
+      "summary": "Sáng 22/12/2026, Trường Cao đẳng Kỹ thuật Cao Thắng phối hợp cùng Ford Việt Nam tổ chức Lễ trao Học bổng AutoTech 2026 và tuyển chọn thực tập sinh dành cho sinh viên Khoa Cơ khí Động lực. Chương trình gồm 20 suất học bổng, tổng trị giá 350 triệu đồng, do Quỹ Ford Philanthropy tài trợ.",
+      "summaryKind": "source-excerpt",
+      "url": "https://caothang.edu.vn/trao-20-suat-hoc-bong-autotech-2026-cho-sinh-vien-khoa-co-khi-dong-luc.html",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "87cce3f3005e86fd988c1090c8e03e91e51fbb165dad6d58cfba89289e712839",
+      "verifiedAt": "2026-12-23T06:05:50.950Z",
+      "discoveredAt": "2026-12-23T06:05:50.950Z"
+    },
     {
       "id": "hcmus-3e15034b455606e5",
       "sourceId": "HCMUS",
@@ -89,8 +107,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "23eefd60ff26a97cee22ec996f3b30a0e0b53e527090422ab00ab86228048820",
-      "verifiedAt": "2026-12-21T05:44:33.608Z",
+      "contentHash": "63b4acb4bb879b9ca02e267104bb30c584944b1bd639c9e59cde62b10ae67973",
+      "verifiedAt": "2026-12-23T06:05:50.950Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
