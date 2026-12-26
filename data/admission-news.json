@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-25T06:06:45.440Z",
+  "updatedAt": "2026-12-26T05:57:35.677Z",
   "articles": [
     {
       "id": "cttc-b0667a41427cff8e",
@@ -17,8 +17,8 @@
       "url": "https://caothang.edu.vn/trao-20-suat-hoc-bong-autotech-2026-cho-sinh-vien-khoa-co-khi-dong-luc.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "cd12cf172a6e01613d3f16c1e4642d4df2f7032dac1640fd4c89cd01ecb27881",
-      "verifiedAt": "2026-12-25T06:06:45.440Z",
+      "contentHash": "f4e6715eca62050ae24446b88fb1e9428e97cff83e39ce5f752770934831d41d",
+      "verifiedAt": "2026-12-26T05:57:35.677Z",
       "discoveredAt": "2026-12-23T06:05:50.950Z"
     },
     {
@@ -107,8 +107,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "e8ecc8b120b44a658052d4be116451ff1e7f1267c0eaaf3566303780f2de8a0c",
-      "verifiedAt": "2026-12-25T06:06:45.440Z",
+      "contentHash": "4bb7919e57bbfa1d571adeec7022995df9fe923b934714cba6000cc6804e6e04",
+      "verifiedAt": "2026-12-26T05:57:35.677Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
