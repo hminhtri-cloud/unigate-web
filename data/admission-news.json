@@ -1,8 +1,26 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2026-12-29T07:12:43.408Z",
+  "updatedAt": "2026-12-30T06:35:49.308Z",
   "articles": [
+    {
+      "id": "tlus-65d8dbbe33239696",
+      "sourceId": "TLUS",
+      "sourceName": "Phân hiệu Trường Đại học Thủy lợi tại TP.HCM",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-30",
+      "title": "Tuyên dương, trao học bổng và khen thưởng sinh viên năm học 2025 – 2026",
+      "summary": "Sáng 29/12/2026, Phân hiệu Trường Đại học Thủy lợi tại TP. Hồ Chí Minh tổ chức chương trình tuyên dương, trao học bổng và giấy khen cho sinh viên năm học 2025",
+      "summaryKind": "source-excerpt",
+      "url": "https://tlus.edu.vn/tuyen-duong-trao-hoc-bong-va-khen-thuong-sinh-vien-nam-hoc-2025-2026-7622",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "4d97899884178159a92d4f10357bea1d6f26045e27eebda62abcbbe37889383a",
+      "verifiedAt": "2026-12-30T06:35:49.308Z",
+      "discoveredAt": "2026-12-30T06:35:49.308Z"
+    },
     {
       "id": "cttc-b0667a41427cff8e",
       "sourceId": "CTTC",
@@ -17,8 +35,8 @@
       "url": "https://caothang.edu.vn/trao-20-suat-hoc-bong-autotech-2026-cho-sinh-vien-khoa-co-khi-dong-luc.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "451aaebe5ba20d8d1e5c4f92f0f55fa6867cae0467155f7c3bd646cf95f545eb",
-      "verifiedAt": "2026-12-29T07:12:43.408Z",
+      "contentHash": "51b29168a741e5c38f6fb86a47027e9b8f5e4296c6581881bd1c4e68c97d41d5",
+      "verifiedAt": "2026-12-30T06:35:49.308Z",
       "discoveredAt": "2026-12-23T06:05:50.950Z"
     },
     {
@@ -107,8 +125,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "271b2c8a7394b68410002bb983652b57311463debd53da2943de9610fdffcea6",
-      "verifiedAt": "2026-12-29T07:12:43.408Z",
+      "contentHash": "9063a07a9b21b1fc2a567c76403ca1d0c3894f435d236b33b9973a36db4c4766",
+      "verifiedAt": "2026-12-30T06:35:49.308Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
