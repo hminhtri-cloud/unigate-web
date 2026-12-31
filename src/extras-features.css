@@ -1,0 +1,295 @@
+/* Demo mode & auth divider */
+.auth-demo-divider{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:#93a4b3;font-size:12px}
+.auth-demo-divider::before,.auth-demo-divider::after{content:'';flex:1;height:1px;background:#e6edf3}
+.auth-demo-btn{background:#f3f9fe;border-color:#c6e2f5;color:#1478b0}
+.auth-demo-btn:hover:not(:disabled){background:#e5f3fc;border-color:#8ec7e8}
+.auth-demo-note{margin:10px 0 0;text-align:center;font-size:12px;color:#7e92a2}
+.demo-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 36px;background:#eaf5fd;border-bottom:1px solid #d2e8f7;font-size:13px;color:#275875}
+.demo-banner>span{display:inline-flex;align-items:center;gap:7px}
+
+/* Shared public routes */
+.shared-public-shell{min-height:100vh;background:#f6f8fb}
+.shared-public-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 36px;background:#fff;border-bottom:1px solid var(--border)}
+.shared-public-main{max-width:1180px;margin:0 auto;padding:28px 36px 48px}
+.shared-plan-row{display:flex;gap:18px;padding:20px 0;border-top:1px solid var(--border)}
+.shared-plan-row:first-child{border-top:0;padding-top:4px}
+.shared-plan-body{flex:1;min-width:0}
+.shared-plan-body h3{font-size:17px;margin:6px 0 6px}
+.shared-plan-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0;padding:12px 14px;background:#f7fafd;border-radius:10px}
+.shared-plan-facts small{display:block;font-size:11px;color:#7a90a0;margin-bottom:4px}
+.shared-plan-note{font-size:13px;color:#39586e;margin:8px 0 10px}
+
+/* Wishes upgrades: drag-drop, score gap, print header */
+.wish-rank-col{display:flex;align-items:center;gap:6px;flex-shrink:0;align-self:flex-start}
+.wish-drag-handle{color:#9ab0c0;cursor:grab;display:inline-flex;padding:4px 0}
+.wish-row[draggable="true"]:active .wish-drag-handle{cursor:grabbing}
+.wish-row.drag-over{background:#f0f8fe;border-radius:10px;outline:2px dashed #7bc0e6}
+.wish-school-tag{background:#eaf5fd!important;color:#1677ae!important;font-weight:700}
+.wish-school-link:hover{color:var(--blue);text-decoration:underline}
+.wish-meta-row{margin:8px 0 12px}
+.score-gap-badge{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px;padding:5px 10px;border-radius:8px;line-height:1.4}
+.score-gap-badge.positive{background:#eaf7f1;color:#1d7557;border:1px solid #c9eadc}
+.score-gap-badge.close{background:#fff8e8;color:#8e6014;border:1px solid #f0ddb3}
+.score-gap-badge.below{background:#fdf1f0;color:#a54545;border:1px solid #f1cecc}
+.score-gap-badge.neutral{background:#f3f7fa;color:#688092;border:1px solid #e4ecf2}
+.print-only-header,.wish-print-note{display:none}
+
+/* Score simulator in Choose Universities */
+.score-simulator{padding:18px 22px;margin-bottom:20px}
+.score-simulator>summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:650;color:#22455e;list-style:none}
+.score-simulator>summary::-webkit-details-marker{display:none}
+.sim-hint{font-size:13px;font-weight:450;color:#6e8698}
+.sim-active-badge{font-size:12px;font-weight:650;background:#e6f4fd;color:#1477b0;padding:3px 10px;border-radius:999px}
+.score-simulator-body{margin-top:16px;padding-top:16px;border-top:1px solid #edf2f6}
+.sim-sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.sim-slider-item{margin:0;background:#f7fbfe;border:1px solid #e1eef7;border-radius:10px;padding:12px 14px}
+.sim-slider-item>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px}
+.sim-slider-item strong{color:#127bb7;font-size:15px}
+.sim-slider-item input[type="range"]{padding:0;min-height:24px;border:0;background:transparent;accent-color:var(--blue)}
+.sim-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.sim-combos{display:flex;gap:8px;flex-wrap:wrap}
+.sim-combo-chip{background:#eef7fd;border:1px solid #cde4f4;border-radius:8px;padding:5px 10px;font-size:12px;color:#2b5d7b}
+.sim-combo-chip strong{color:#1278b3;margin-right:4px}
+
+/* Shared subpage tab bar (Tools & Insights) */
+.subpage-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.subpage-tabs button{display:inline-flex;align-items:center;gap:8px;border:1px solid #dce6ee;background:#fff;border-radius:10px;padding:10px 16px;min-height:42px;font-size:13px;font-weight:600;color:#4f6b80;transition:background .15s,border-color .15s}
+.subpage-tabs button:hover{background:#f1f8fd;border-color:#a5d1ea}
+.subpage-tabs button.active{background:#e7f4fd;border-color:#8ec6e8;color:#1278b3}
+
+/* Exam Tools */
+.tools-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.tool-input-grid{display:grid;gap:0 14px}
+.tool-input-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tool-input-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tool-input-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tool-result-box{border-radius:12px;padding:16px 18px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.tool-result-box.ok{background:#f2f9fe;border:1px solid #d3e8f6}
+.tool-result-box.warn{background:#fff8eb;border:1px solid #eed7a7}
+.tool-result-box span{display:block;font-size:12px;color:#5d788c}
+.tool-result-box strong{font-size:26px;color:#127bb7;line-height:1.2}
+.tool-result-box.warn strong{color:#9a6210}
+.tool-result-status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#1f6f54}
+.tool-result-box.warn .tool-result-status{color:#9a6210}
+.tool-result-box small{color:#668092;font-size:12px;line-height:1.5}
+.tool-priority-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.tool-priority-grid b{font-size:18px;color:#244861}
+.cost-breakdown{display:flex;flex-direction:column;gap:8px}
+.cost-breakdown>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px}
+.cost-breakdown .cost-grand{border-top:1px solid #d3e6f4;padding-top:10px;margin-top:4px}
+.cost-breakdown .cost-grand strong{font-size:21px}
+.cost-diff-banner{display:flex;align-items:center;gap:12px;background:#f2f9fe;border-color:#d2e7f5;color:#224c68;font-size:14px}
+.cost-diff-banner svg{color:#1587c5}
+
+/* FAQ / Glossary */
+.faq-toolbar{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.faq-list{display:flex;flex-direction:column;gap:10px}
+.faq-item{border:1px solid #e6eef4;border-radius:11px;background:#fff;padding:14px 16px}
+.faq-item summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:620;color:#223e53;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary small{flex-shrink:0;background:#eef6fc;color:#2076a9;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600}
+.faq-item p{margin:12px 0 0;font-size:13px;line-height:1.75;color:#546f83}
+
+/* Field Benchmarks Chart */
+.insights-bar-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.metric-toggle{display:inline-flex;background:#f2f6fa;border-radius:9px;padding:4px;gap:4px}
+.metric-toggle button{border:0;background:none;border-radius:7px;padding:8px 14px;font-size:12px;font-weight:600;color:#627c8f}
+.metric-toggle button.active{background:#fff;color:#127bb7;box-shadow:0 2px 6px #18426012}
+.benchmark-chart{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.benchmark-row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center;padding:12px 14px;border:1px solid #ebf0f4;border-radius:11px;background:#fbfdff;transition:border-color .15s,background .15s}
+.benchmark-row:hover{border-color:#9bcbe4;background:#f1f9fe}
+.benchmark-label strong{display:block;font-size:14px;color:#223e53}
+.benchmark-label small{font-size:11px;color:#738a9b}
+.benchmark-track-wrap{min-width:0}
+.benchmark-track{position:relative;height:10px;background:#e8f0f6;border-radius:999px;margin-bottom:6px}
+.benchmark-range{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#7ec4e8,#1689c7);border-radius:999px}
+.benchmark-median{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#183c55;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0f2c4044}
+.benchmark-values{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#637d90}
+.benchmark-values strong{color:#157ab3;font-weight:650}
+
+/* Real Leaflet OpenStreetMap School Map */
+.school-map-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr);gap:20px;align-items:start}
+.school-map-stage{margin-bottom:0}
+.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.map-filters{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.map-filters select{width:auto;min-width:140px;min-height:38px;padding:7px 26px 7px 10px;font-size:12px}
+.leaflet-map-container{height:480px;width:100%;border-radius:14px;border:1px solid #d5e7f4;overflow:hidden;z-index:1;background:#eef6fc}
+.ug-leaflet-marker-wrap{background:transparent!important;border:0!important}
+.ug-leaflet-pin{transform:translate(-50%,-50%);border:2px solid #fff;border-radius:999px;color:#fff;font-weight:750;box-shadow:0 2px 8px #153e5933;line-height:1.2;white-space:nowrap;transition:transform .15s}
+.ug-leaflet-pin.dot-only{width:14px;height:14px}
+.ug-leaflet-pin.labeled{padding:3px 8px;font-size:10px}
+.ug-leaflet-pin.kind-public{background:#1587c5}
+.ug-leaflet-pin.kind-private{background:#7d629f}
+.ug-leaflet-pin.kind-college{background:#2c8e6c}
+.ug-leaflet-pin.related{box-shadow:0 0 0 3px #1587c544,0 3px 10px #153e5940}
+.ug-leaflet-pin.active{transform:translate(-50%,-50%) scale(1.15);box-shadow:0 0 0 5px #1587c544,0 5px 16px #153e594d}
+.ug-leaflet-logo-pin{transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:5px;padding:4px 8px 4px 5px;border-radius:999px;background:#fff;border:2px solid #1587c5;color:#173d57;font-size:10px;font-weight:750;line-height:1.1;white-space:nowrap;box-shadow:0 3px 10px #153e5930;transition:transform .15s}
+.ug-leaflet-logo-pin.kind-private{border-color:#7d629f;color:#513972}
+.ug-leaflet-logo-pin.kind-college{border-color:#2c8e6c;color:#1d664c}
+.ug-leaflet-logo-pin.related{box-shadow:0 0 0 3px #1587c533,0 4px 12px #153e5938}
+.ug-leaflet-logo-pin.active{transform:translate(-50%,-50%) scale(1.14);background:#1587c5;color:#fff;box-shadow:0 0 0 5px #1587c538,0 6px 18px #153e5944}
+.ug-leaflet-logo-pin.kind-private.active{background:#7d629f;color:#fff}
+.ug-leaflet-logo-pin.kind-college.active{background:#2c8e6c;color:#fff}
+.ug-logo-img{width:16px;height:16px;border-radius:50%;object-fit:contain;background:#fff;flex-shrink:0}
+.major-field[id]{scroll-margin-top:24px}
+
+/* Clean comparison card in ChooseUniversities */
+.major-card-clean .card-top{margin-bottom:10px}
+.major-card-clean h3{margin:0 0 12px;font-size:16px}
+.card-score-compare-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.card-score-compare-list .card-score-compare{margin-bottom:0}
+.card-score-compare{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.45;margin-bottom:12px}
+.hb-panel .subject-inputs{margin-top:12px;margin-bottom:14px}
+.card-score-compare strong{font-size:14px}
+.card-score-compare.positive{background:#eaf7f1;border:1px solid #c6e8d9;color:#1c7053}
+.card-score-compare.close{background:#fff8e8;border:1px solid #efdbb0;color:#8c5e14}
+.card-score-compare.below{background:#fdf1f0;border:1px solid #f0cdca;color:#a04343}
+.card-score-compare.neutral{background:#f5f8fb;border:1px solid #e4ecf2;color:#5b7385}
+.major-facts-clean{padding:10px 0;margin-top:4px}
+
+/* Unpublished composite schools list */
+.composite-unpublished{margin-top:20px;padding-top:18px;border-top:1px solid #ebf1f6}
+.composite-unpublished h3{font-size:14px;color:#35556c;margin:0 0 12px}
+.composite-unpublished-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.composite-unpublished-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e8eff5;border-radius:10px;background:#fafcfe;min-width:0;transition:border-color .15s,background .15s}
+.composite-unpublished-item:hover{border-color:#9bcbe4;background:#f0f8fd}
+.composite-unpublished-item>div{min-width:0}
+.composite-unpublished-item strong{display:block;font-size:12px;color:#223e53;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.composite-unpublished-item small{display:block;font-size:11px;color:#788f9f}
+.map-campus-list{display:flex;flex-direction:column;gap:6px;margin:10px 0 12px}
+.map-campus-list>small{font-size:11px;color:#6c8394;font-weight:600}
+.map-campus-list button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #e3eef6;border-radius:9px;background:#f8fbfe;padding:8px 10px}
+.map-campus-list button:hover{border-color:#9bcbe4;background:#eef7fd}
+.map-campus-list button.active{border-color:#1587c5;background:#e6f4fd}
+.map-campus-list strong{font-size:12px;color:#1b4b6b}
+.map-campus-list span{font-size:11px;color:#6a8294}
+.school-campuses-strip{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#f5fafe;border:1px solid #deedf7;font-size:13px}
+.school-campuses-strip strong{display:block;margin-bottom:6px;color:#234a66}
+.school-campuses-strip>div{display:flex;gap:14px;flex-wrap:wrap}
+
+/* Composite score estimates & priority note on Scores page */
+.combo-priority-note{color:#1776ac!important;font-size:11px!important;margin-top:4px!important}
+.combo-priority-note b{font-size:12px!important;color:#12689c!important}
+.composite-estimate-panel{margin-top:24px}
+.composite-optional-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.composite-optional-inputs label{margin:0}
+.composite-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.composite-card{border:1px solid #e1edf5;border-radius:13px;padding:18px;background:#fbfdff;display:flex;flex-direction:column;gap:8px;min-width:0}
+.composite-card.ready{background:linear-gradient(145deg,#fff,#f3f9fe);border-color:#cfe4f4}
+.composite-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.composite-card h3{font-size:15px;margin:2px 0 0}
+.composite-score-row{display:flex;align-items:baseline;gap:10px}
+.composite-score-row strong{font-size:28px;color:#127bb7;line-height:1.1}
+.composite-score-row strong span{font-size:14px;color:#6d889b;font-weight:500}
+.composite-score-row small{font-size:13px;color:#4a7390;font-weight:600}
+.composite-branch{margin:0;font-size:12px;font-weight:600;color:#2e5c78}
+.composite-card .caption{margin:0}
+.composite-disclaimer{margin:14px 0 0}
+
+/* Compare inline picker */
+.compare-picker{display:flex;flex-direction:column;gap:14px}
+.compare-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.compare-selected-chips,.compare-quick-list{display:flex;gap:8px;flex-wrap:wrap}
+.compare-picker-controls{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+.compare-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #d4e6f3;background:#f5fafe;color:#285f80;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:550;max-width:100%}
+.compare-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.compare-chip:hover:not(:disabled){background:#e7f4fd;border-color:#91c9e8}
+.compare-chip.active{background:#e4f3fc;border-color:#68b4df;color:#116fa5;font-weight:650}
+.compare-quick-wishes small{display:block;font-size:12px;color:#6c8394;margin-bottom:8px}
+.compare-search-results{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;border-top:1px solid #edf2f6;padding-top:12px}
+.compare-result-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #eaf0f5;border-radius:10px;background:#fff}
+.compare-result-row strong{display:block;font-size:13px;color:#223e53}
+.compare-result-row small{font-size:12px;color:#718899}
+.compare-result-row .button{flex-shrink:0;min-height:36px;padding:6px 12px;font-size:12px}
+
+/* Simplified Lookup page (#/lookup) */
+.lookup-bar{display:flex;flex-direction:column;gap:14px}
+.lookup-search-row{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+.lookup-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lookup-filter-grid label{margin:0;font-size:12px}
+.lookup-mode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lookup-advanced{margin:0}
+.lookup-advanced-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.lookup-advanced-grid label{margin:0;font-size:12px}
+
+/* Rich Holland descriptions & unified view */
+.holland-result-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.holland-rich-copy{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.holland-rich-copy p{margin:0;font-size:14px;line-height:1.8;color:#3d5b70}
+.holland-traits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.holland-traits>div{background:#ffffffcc;border:1px solid #d9eaf5;border-radius:10px;padding:12px 14px}
+.holland-traits strong{display:block;font-size:12px;color:#1776ac;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.holland-traits span{font-size:13px;color:#4a667a;line-height:1.65}
+.map-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#5c778b}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.map-legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.map-legend .dot.public{background:#1587c5}
+.map-legend .dot.private{background:#7d629f}
+.map-legend .dot.college{background:#2c8e6c}
+.map-legend small{margin-left:auto;color:#7c91a1}
+.school-map-sidebar{display:flex;flex-direction:column;gap:16px;min-width:0}
+.map-selected-card{margin-bottom:0}
+.map-selected-card h3{font-size:17px;margin:12px 0 6px}
+.map-school-list-panel{margin-bottom:0}
+.map-school-list{margin-top:12px;max-height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.map-school-list button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #ebf0f5;border-radius:9px;background:#fff;padding:9px 11px;min-width:0}
+.map-school-list button:hover{background:#f4fafe;border-color:#b8daee}
+.map-school-list button.active{background:#e9f5fd;border-color:#84c3e6}
+.map-school-list strong{font-size:12px;color:#1478b0}
+.map-school-list span{font-size:13px;font-weight:550;color:#223e53}
+.map-school-list small{font-size:11px;color:#738a9b}
+
+/* School Detail Hub */
+.school-hub-back{margin-bottom:14px}
+.school-hub-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.school-hub-stats>div{background:#f6fafd;border:1px solid #e3eef6;border-radius:10px;padding:12px 14px}
+.school-hub-stats span{display:block;font-size:11px;color:#6d8496;margin-bottom:4px}
+.school-hub-stats strong{font-size:16px;color:#1c4460}
+.school-hub-contact{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:#4a677c;margin:12px 0 14px}
+.school-hub-contact>span{display:inline-flex;align-items:center;gap:6px}
+.school-news-list{display:flex;flex-direction:column;gap:8px}
+.school-news-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #eaf0f5;border-radius:10px;background:#fbfdff}
+.school-news-item:hover{border-color:#9bcbe4;background:#f0f8fd}
+.school-news-item strong{display:block;font-size:14px;color:#223e53;margin-bottom:3px}
+.school-news-item small{font-size:12px;color:#728899}
+.school-hub-filters{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px;margin-bottom:18px}
+
+/* Data coverage dashboard on #/sources */
+.coverage-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.coverage-kpis>div{background:#f6fafd;border:1px solid #e3eef6;border-radius:12px;padding:14px 16px}
+.coverage-kpis span{display:block;font-size:12px;color:#6b8394;margin-bottom:6px}
+.coverage-kpis strong{display:block;font-size:24px;color:#1478b0;line-height:1.1;margin-bottom:4px}
+.coverage-kpis small{font-size:11px;color:#7f94a3}
+.coverage-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.coverage-bar-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px;color:#355369}
+.coverage-bar-head strong{color:#1579b2;font-size:12px}
+.major-choice-filters .stem-filter-check{align-self:end;min-height:44px;margin:0;padding:0 12px;border:1px solid #dce5ec;border-radius:9px;background:#fff;white-space:nowrap}
+.selected-chips button.selected-chip-group{background:#dff1fc;border:1px solid #a8d4ee;color:#14689a;font-weight:600}
+
+@media(max-width:1100px){
+  .school-map-layout,.tools-two-col,.composite-grid,.composite-unpublished-grid{grid-template-columns:1fr}
+  .sim-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .coverage-kpis,.school-hub-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .demo-banner{padding:10px 16px;font-size:12px}
+  .shared-public-header,.shared-public-main{padding:16px}
+  .shared-plan-facts,.coverage-bars,.tool-input-grid.four,.tool-input-grid.three,.tool-input-grid.two,.tool-priority-grid,.school-hub-filters,.composite-optional-inputs,.compare-picker-controls,.lookup-search-row,.lookup-filter-grid,.lookup-advanced-grid,.holland-traits{grid-template-columns:1fr}
+  .benchmark-row{grid-template-columns:1fr;gap:10px}
+  .sim-sliders{grid-template-columns:1fr}
+  .leaflet-map-container{height:360px}
+  .map-filters{justify-content:flex-start}
+  .map-filters select{width:100%}
+  .coverage-kpis,.school-hub-stats{grid-template-columns:1fr 1fr}
+  .wish-rank-col{flex-direction:column}
+  .compare-result-row{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:390px){
+  .coverage-kpis,.school-hub-stats{grid-template-columns:1fr}
+}
+@media print{
+  .print-only-header{display:block;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid #223e53}
+  .print-only-header h1{font-size:20px;margin:0 0 6px}
+  .print-only-header p{margin:0 0 4px;font-size:12px;color:#415b6e}
+  .wish-print-note{display:block;font-size:12px;color:#334f63;margin:6px 0 0}
+}

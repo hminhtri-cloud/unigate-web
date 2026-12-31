@@ -42,15 +42,22 @@ test('combined URL filters and legacy single-group links retain their meaning',(
   assert.deepEqual(schoolFiltersFromParams(new URLSearchParams('system=level:college')),{...emptySchoolFilters,level:'college'});
 });
 
-test('requested region and system categories distinguish CTU from other schools and cover the South',()=>{
+test('requested region and system categories distinguish nationwide hubs and systems',()=>{
   const ctu=universities.find(u=>u.id==='CTU'),uit=universities.find(u=>u.id==='UIT'),hsu=universities.find(u=>u.id==='HSU');
+  const uet=universities.find(u=>u.id==='UET'),dut=universities.find(u=>u.id==='DUT'),hump=universities.find(u=>u.id==='HUMP');
   assert.equal(matchesSchoolFilter(ctu,{area:['cantho'],system:['ctu']}),true);
   assert.equal(matchesSchoolFilter(uit,{system:['ctu']}),false);
   assert.equal(matchesSchoolFilter(uit,{system:['vnu-hcm']}),true);
+  assert.equal(matchesSchoolFilter(uet,{area:['north'],system:['vnu-hn']}),true);
+  assert.equal(matchesSchoolFilter(dut,{area:['central'],system:['ud']}),true);
+  assert.equal(matchesSchoolFilter(hump,{area:['hue'],system:['hueuni']}),true);
   assert.equal(matchesSchoolFilter(ctu,{system:['other']}),false);
   assert.equal(matchesSchoolFilter(uit,{system:['other']}),false);
   assert.equal(matchesSchoolFilter(hsu,{system:['other']}),true);
-  assert.equal(universities.filter(u=>matchesSchoolFilter(u,{area:['south']})).length,universities.length);
+  assert.equal(universities.filter(u=>matchesSchoolFilter(u,{area:['north']})).length,119);
+  assert.equal(universities.filter(u=>matchesSchoolFilter(u,{area:['central']})).length,53);
+  assert.equal(universities.filter(u=>matchesSchoolFilter(u,{area:['south']})).length,113);
+  assert.equal(universities.filter(u=>matchesSchoolFilter(u,{system:['police-military']})).length,28);
   assert.equal(matchesSchoolFilter({...hsu,province:'Hà Nội'},{area:['south']}),false);
 });
 

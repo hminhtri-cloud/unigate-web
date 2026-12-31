@@ -90,7 +90,7 @@ test('THPT without combinations is reviewable with provenance, never a confirmed
 });
 
 test('IT discovery keeps UIT, HCMUT and HCMUS visible for review without reinterpreting composite cutoffs',()=>{
-  const keys=majorChoices(majors).filter(c=>c.field==='it').map(c=>c.key);
+  const keys=majorChoices(majors).filter(c=>c.field==='48').map(c=>c.key);
   const thptOnly={...profile,dgnl:null};
   const assessed=majors.filter(m=>matchesSelectedMajor(m,keys)).map(m=>({...m,admissionMatch:matchAdmissionProfile(m,thptOnly)}));
   for(const filters of [{},{method:'thpt',combinations:['A01']},{method:'dgnl'}]){

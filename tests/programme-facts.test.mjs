@@ -26,13 +26,13 @@ test('tuition estimates multiply units per year by the rate and require programm
 
 test('duration evidence is exact to programme and degree level; ranges come only from reviewed programmes',()=>{
   assert.equal(ctuDurations.size,124);
-  assert.equal(majors.filter(m=>m.duration).length,156);
+  assert.equal(majors.filter(m=>m.duration).length,3567);
   assert.equal(majors.find(m=>m.id==='CTU-7510605S').duration,undefined);
   assert.equal(majors.find(m=>m.id==='CTU-7480201C').duration.years,4.5);
   assert.equal(majors.find(m=>m.id==='TDC-001').duration.years,2.5);
-  const choice=majorChoices(majors).find(c=>c.key==='it|Công nghệ thông tin');
+  const choice=majorChoices(majors).find(c=>c.key==='48|Công nghệ thông tin');
   const ranges=majorGuide(choice,majors,universities).durationRanges;
-  assert.deepEqual(ranges.map(r=>[r.level,r.min,r.max]),[['university',4,4.5],['college',2.5,2.5]]);
+  assert.deepEqual(ranges.map(r=>[r.level,r.min,r.max]),[['university',3,4.5],['college',2.5,2.5]]);
   assert.deepEqual(durationRanges([{educationLevel:'college',duration:{years:2}}]).map(r=>r.level),['college']);
   for(const m of majors.filter(m=>m.duration)){assert.equal(m.duration.programId,m.id);assert.equal(m.duration.universityId,m.universityId);assert.ok(m.duration.source&&m.duration.checkedAt&&m.duration.years>0);}
 });
@@ -53,7 +53,8 @@ test('new score sources preserve programme, campus, method, scales and combinati
   assert.equal(get('ULAW-001').tuition.value,1_200_000); // not the Quang Tri campus fee.
   assert.equal(get('TDTU-001').tuition.value,36_590_000); // not the Khanh Hoa campus fee.
   assert.equal(get('TDTU-013').tuition.value,31_260_000);
-  assert.equal(Object.keys(schoolProfiles).length,14);
-  assert.deepEqual(featuredForField('it',universities,majors).map(s=>s.university.id),['UIT','HCMUT','HCMUS']);
+  assert.equal(Object.keys(schoolProfiles).length,106);
+  assert.ok(schoolProfiles.HCMUT&&schoolProfiles.PNTU&&schoolProfiles.UEH&&schoolProfiles.HUST&&schoolProfiles.NEU&&schoolProfiles.DUT&&schoolProfiles.HUMP);
+  assert.deepEqual(featuredForField('48',universities,majors).map(s=>s.university.id),['UIT','HCMUT','HCMUS']);
   for(const profile of Object.values(schoolProfiles))assert.ok(profile.source&&profile.checkedAt&&profile.links.length);
 });

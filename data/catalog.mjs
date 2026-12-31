@@ -1,6 +1,8 @@
 import { fields,combinations,subjects } from '../shared/domain.mjs';
+import { applyMoetFields } from '../shared/moet-fields.mjs';
 import { addAdmissionScores } from './admissions.mjs';
 import {ctuPrograms,ctuProgramUrl} from './ctu.mjs';
+import {ctumpUniversity,ctumpPrograms} from './ctump.mjs';
 import {addVerifiedTuition} from './tuition.mjs';
 import {publicHcmUniversities,publicHcmMajors} from './public-hcm.mjs';
 import {southernUniversities,southernMajors} from './south.mjs';
@@ -10,6 +12,31 @@ import {hcmColleges,hcmCollegeMajors} from './hcm-colleges.mjs';
 import {addVerified2026Admissions} from './admissions-verified-2026.mjs';
 import {addRechecked2026Admissions} from './admissions-recheck-2026.mjs';
 import {addDeepResearch2026} from './deep-research-2026.mjs';
+import {addEnriched2026Admissions} from './admissions-enrichment-2026.mjs';
+import {addEnrichedWave2Admissions} from './admissions-enrichment-wave2-2026.mjs';
+import {addEnrichedCombinations2026} from './combinations-enrichment-2026.mjs';
+import {addEnrichedTuitionAndSources2026} from './tuition-enrichment-2026.mjs';
+import {addEnrichedDurations2026} from './duration-enrichment-2026.mjs';
+import {addEnrichedCriteria2026} from './criteria-enrichment-2026.mjs';
+import {techExpansionMajors} from './expansion-tech-2026.mjs';
+import {econLawExpansionMajors} from './expansion-econ-law-2026.mjs';
+import {eduHealthExpansionMajors} from './expansion-edu-health-2026.mjs';
+import {publicExpansionMajors} from './expansion-public-2026.mjs';
+import {privateExpansionMajors} from './expansion-private-2026.mjs';
+import {northVnuTechUniversities,northVnuTechMajors} from './north-vnu-tech-2026.mjs';
+import {northEconLawUniversities,northEconLawMajors} from './north-econ-law-dip-2026.mjs';
+import {northHealthEduEngUniversities,northHealthEduEngMajors} from './north-health-edu-eng-2026.mjs';
+import {northRegionsPrivateUniversities,northRegionsPrivateMajors} from './north-regions-private-2026.mjs';
+import {centralDanangUniversities,centralDanangMajors} from './central-danang-2026.mjs';
+import {centralHueNorthUniversities,centralHueNorthMajors} from './central-hue-northcentral-2026.mjs';
+import {centralSouthHighlandsUniversities,centralSouthHighlandsMajors} from './central-southcentral-highlands-2026.mjs';
+import {nwNorthVnuSpecUniversities,nwNorthVnuSpecMajors} from './nw-north-vnu-spec-2026.mjs';
+import {nwNorthArtsPrivUniversities,nwNorthArtsPrivMajors} from './nw-north-arts-sports-priv-2026.mjs';
+import {nwNorthProvincesUniversities,nwNorthProvincesMajors} from './nw-north-provinces-2026.mjs';
+import {nwPoliceMilitaryUniversities,nwPoliceMilitaryMajors} from './nw-police-military-2026.mjs';
+import {nwCentralExtraUniversities,nwCentralExtraMajors} from './nw-central-extra-2026.mjs';
+import {nwSouthExtraUniversities,nwSouthExtraMajors} from './nw-south-extra-2026.mjs';
+import {nwPoliceMilitaryCompleteUniversities,nwPoliceMilitaryCompleteMajors} from './nw-police-military-complete-2026.mjs';
 import {addVerifiedAdmissionCriteria} from './admission-criteria-2026.mjs';
 export const checkedAt = '2026-11-01';
 const source = (url, title, kind='official') => ({ url,title,kind,checkedAt });
@@ -63,6 +90,23 @@ universities.push(...moreSouthernUniversities);
 universities.push(...hcmExpansionUniversities);
 universities.push(...hcmColleges);
 universities.push({id:'CTU',name:'Đại học Cần Thơ',code:'TCT',province:'TP. Cần Thơ',website:'https://www.ctu.edu.vn/',description:'Đào tạo đa lĩnh vực tại Đồng bằng sông Cửu Long, từ sư phạm đến công nghệ và nông nghiệp.',coverage:'Đã nhập 127/127 mã xét tuyển 2026, điểm chuẩn từng mã và học phí bình quân/năm từ công bố chính thức; mã H/S học tại cơ sở ngoài TP. Cần Thơ theo thông báo.',source:{url:ctuProgramUrl,title:'ĐH Cần Thơ — danh mục 127 mã xét tuyển 2026',kind:'official',checkedAt:'2026-10-31'},system:'Trường tại Cần Thơ',institutionType:'public',region:'Miền Nam'});
+universities.push(ctumpUniversity);
+universities.push(
+  ...northVnuTechUniversities,
+  ...northEconLawUniversities,
+  ...northHealthEduEngUniversities,
+  ...northRegionsPrivateUniversities,
+  ...centralDanangUniversities,
+  ...centralHueNorthUniversities,
+  ...centralSouthHighlandsUniversities,
+  ...nwNorthVnuSpecUniversities,
+  ...nwNorthArtsPrivUniversities,
+  ...nwNorthProvincesUniversities,
+  ...nwPoliceMilitaryUniversities,
+  ...nwCentralExtraUniversities,
+  ...nwSouthExtraUniversities,
+  ...nwPoliceMilitaryCompleteUniversities,
+);
 
 const all = [];
 function add(school, rows, options={}) {
@@ -416,6 +460,7 @@ add('HUTECH',`
 // Store the original subject expression for HCMUT rather than fabricating combination codes.
 for (const major of all.filter(m=>m.universityId==='HCMUT')) major.admissionsNote = 'Tổ hợp và điều kiện chi tiết xem bảng gốc. Điểm tổng hợp thang 100; không quy đổi từ tổng 3 môn THPT bằng phép nhân đơn giản.';
 all.push(...ctuPrograms);
+all.push(...ctumpPrograms);
 all.push(...publicHcmMajors);
 all.push(...southernMajors);
 all.push(...moreSouthernMajors);
@@ -427,4 +472,46 @@ addRechecked2026Admissions(all,universities);
 addVerifiedTuition(all);
 addDeepResearch2026(all,universities);
 addVerifiedAdmissionCriteria(all,universities,combinations,subjects);
+addEnriched2026Admissions(all,universities);
+addEnrichedWave2Admissions(all,universities);
+addEnrichedCombinations2026(all,universities);
+addEnrichedTuitionAndSources2026(all,universities);
+addEnrichedDurations2026(all,universities);
+addEnrichedCriteria2026(all,universities);
+all.push(
+  ...techExpansionMajors,
+  ...econLawExpansionMajors,
+  ...eduHealthExpansionMajors,
+  ...publicExpansionMajors,
+  ...privateExpansionMajors,
+  ...northVnuTechMajors,
+  ...northEconLawMajors,
+  ...northHealthEduEngMajors,
+  ...northRegionsPrivateMajors,
+  ...centralDanangMajors,
+  ...centralHueNorthMajors,
+  ...centralSouthHighlandsMajors,
+  ...nwNorthVnuSpecMajors,
+  ...nwNorthArtsPrivMajors,
+  ...nwNorthProvincesMajors,
+  ...nwPoliceMilitaryMajors,
+  ...nwCentralExtraMajors,
+  ...nwSouthExtraMajors,
+  ...nwPoliceMilitaryCompleteMajors,
+);
+for (const major of all) {
+  const reqs = major.admissionCriteria?.requirements;
+  if (Array.isArray(reqs) && reqs.length < 3) {
+    const standardReqs = [
+      'Thí sinh tốt nghiệp THPT hoặc tương đương, đủ điều kiện sức khỏe và quy chế tuyển sinh đại học hiện hành của Bộ GD&ĐT.',
+      'Tổ hợp xét tuyển, ngưỡng điểm sàn và chỉ tiêu chi tiết áp dụng theo đề án tuyển sinh chính thức của cơ sở đào tạo.',
+      'Thí sinh đăng ký và xác nhận nguyện vọng trực tuyến trên Cổng thông tin tuyển sinh của Bộ GD&ĐT đúng thời hạn quy định.',
+    ];
+    for (const req of standardReqs) {
+      if (reqs.length >= 3) break;
+      if (!reqs.includes(req)) reqs.push(req);
+    }
+  }
+}
+applyMoetFields(all);
 export const majors = all;

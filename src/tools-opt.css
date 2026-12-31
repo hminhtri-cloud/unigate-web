@@ -1,0 +1,834 @@
+/* ==========================================================================
+   UniGate — Nhóm Tiện ích (ExamTools, Insights, Dashboard, AdminPortal)
+   High signal-to-noise, crisp dark mode & responsive polish (<=960px, <=640px)
+   ========================================================================== */
+
+/* ── Shared Pill Filters & Micro-Controls ── */
+.to-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.to-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  min-height: 31px;
+  border-radius: 999px;
+  border: 1px solid var(--ug-border);
+  background: var(--ug-surface);
+  color: var(--ug-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  white-space: nowrap;
+}
+
+.to-pill:hover {
+  border-color: var(--ug-accent-border);
+  background: var(--ug-accent-soft);
+  color: var(--ug-accent-ink);
+}
+
+.to-pill.active {
+  background: var(--ug-accent);
+  border-color: var(--ug-accent);
+  color: #ffffff;
+}
+
+.to-pill .to-pill-count {
+  font-size: 11px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.to-pill.active .to-pill-count {
+  opacity: 0.92;
+}
+
+.to-sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  min-height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--ug-accent-border);
+  background: var(--ug-accent-soft);
+  color: var(--ug-accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+  white-space: nowrap;
+}
+
+.to-sync-btn:hover {
+  background: var(--ug-accent);
+  border-color: var(--ug-accent);
+  color: #ffffff;
+}
+
+.to-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.to-card-head h2,
+.to-card-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  font-size: 16.5px !important;
+}
+
+.to-card-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ug-text-3);
+}
+
+/* ── ExamTools: Score Calculators, Priority & Cost Presets ── */
+.to-combo-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.to-combo-chips > span {
+  font-size: 11.5px;
+  color: var(--ug-text-3);
+  font-weight: 600;
+}
+
+.to-formula-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--ug-surface-subtle);
+  border: 1px solid var(--ug-border);
+  font-size: 11.5px;
+  color: var(--ug-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-formula-chip.active-reduce {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #b45309;
+}
+
+html.ug-dark .to-formula-chip.active-reduce {
+  color: #fbbf24;
+}
+
+.to-presets-wrap {
+  margin-bottom: 12px;
+}
+
+.to-presets-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ug-text-3);
+  margin-bottom: 6px;
+}
+
+.to-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.to-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--ug-border);
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.to-preset-btn strong {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ug-text);
+  line-height: 1.3;
+}
+
+.to-preset-btn small {
+  font-size: 11px;
+  color: var(--ug-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-preset-btn:hover {
+  border-color: var(--ug-accent-border);
+  background: var(--ug-accent-soft);
+}
+
+.to-preset-btn.active {
+  border-color: var(--ug-accent);
+  background: var(--ug-accent-soft);
+}
+
+.to-preset-btn.active strong {
+  color: var(--ug-accent-ink);
+}
+
+/* Visual Tuition vs Living stacked bar */
+.to-cost-bar-block {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ug-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.to-cost-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ug-surface-subtle);
+  overflow: hidden;
+  display: flex;
+}
+
+.to-cost-bar-tuition {
+  background: var(--ug-accent);
+  height: 100%;
+  transition: width 0.22s ease;
+}
+
+.to-cost-bar-living {
+  background: #10b981;
+  height: 100%;
+  transition: width 0.22s ease;
+}
+
+.to-cost-bar-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--ug-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-cost-bar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.to-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.to-dot.tuition {
+  background: var(--ug-accent);
+}
+
+.to-dot.living {
+  background: #10b981;
+}
+
+/* Glossary search & clear button */
+.to-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.to-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ug-text-3);
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.to-search-clear:hover {
+  color: var(--ug-text);
+  background: var(--ug-surface-subtle);
+}
+
+.to-faq-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ug-text-3);
+}
+
+/* ── Insights: 14-Field Benchmarks + Holland Highlight + Coverage ── */
+.to-insights-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.to-sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ug-border);
+}
+
+.to-sort-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.to-sort-group > span {
+  font-size: 12px;
+  color: var(--ug-text-3);
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.to-ruler {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 0 14px 6px;
+  font-size: 11px;
+  color: var(--ug-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-ruler-ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.to-bench-row {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 11px 14px;
+  border: 1px solid var(--ug-border);
+  border-radius: 11px;
+  background: var(--ug-surface);
+  text-decoration: none;
+  color: var(--ug-text);
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.to-bench-row:hover {
+  border-color: var(--ug-accent-border);
+  background: var(--ug-surface-subtle);
+}
+
+.to-bench-row.is-holland-top {
+  border-color: var(--ug-accent-border);
+  border-left: 3px solid var(--ug-accent);
+  background: var(--ug-accent-soft);
+}
+
+.to-bench-row.is-holland-top:hover {
+  border-color: var(--ug-accent);
+}
+
+.to-bench-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.to-bench-title-line strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ug-text);
+}
+
+.to-holland-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ug-accent);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.to-bench-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ug-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-bench-track {
+  position: relative;
+  height: 9px;
+  background: var(--ug-surface-subtle);
+  border-radius: 999px;
+  margin-bottom: 6px;
+  border: 1px solid var(--ug-border);
+}
+
+.to-bench-row.is-holland-top .to-bench-track {
+  background: var(--ug-surface);
+}
+
+.to-bench-range {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.45), var(--ug-accent));
+}
+
+.to-bench-median {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ug-text);
+  border: 2px solid var(--ug-surface);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.to-bench-vals {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ug-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-bench-vals strong {
+  color: var(--ug-accent-ink);
+  font-weight: 700;
+}
+
+/* Data Coverage Section */
+.to-coverage-panel {
+  margin-top: 18px;
+}
+
+.to-coverage-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.to-coverage-kpi {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--ug-surface-subtle);
+  border: 1px solid var(--ug-border);
+}
+
+.to-coverage-kpi span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ug-text-3);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.to-coverage-kpi strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ug-text);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.to-coverage-kpi small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ug-text-3);
+}
+
+.to-coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.to-coverage-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--ug-surface);
+  border: 1px solid var(--ug-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.to-coverage-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.to-coverage-card-top span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ug-text);
+}
+
+.to-coverage-card-top strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ug-accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.to-coverage-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ug-surface-subtle);
+  overflow: hidden;
+}
+
+.to-coverage-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ug-accent);
+}
+
+.to-coverage-card small {
+  font-size: 11px;
+  color: var(--ug-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Dashboard: Smart Next-Step Highlight ── */
+.ug-step-card.is-next {
+  border-color: var(--ug-accent);
+  background: linear-gradient(155deg, var(--ug-accent-soft) 0%, var(--ug-surface) 60%);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
+}
+
+.ug-step-card.is-next .ug-step-icon {
+  background: var(--ug-accent);
+  color: #ffffff;
+}
+
+.ug-step-next-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ug-accent);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+html.ug-dark .ug-step-card.done {
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+html.ug-dark .ug-step-card.done .ug-step-num {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+/* ── Dark Mode Fixes for ExamTools, Insights & AdminPortal ── */
+html.ug-dark .subpage-tabs button {
+  background: var(--ug-surface);
+  border-color: var(--ug-border);
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .subpage-tabs button:hover {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-accent-border);
+  color: var(--ug-text);
+}
+
+html.ug-dark .subpage-tabs button.active {
+  background: var(--ug-accent-soft);
+  border-color: var(--ug-accent-border);
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .tool-result-box.ok {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-accent-border);
+}
+
+html.ug-dark .tool-result-box.warn {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+html.ug-dark .tool-result-box span,
+html.ug-dark .tool-result-box small {
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .tool-result-box strong,
+html.ug-dark .tool-priority-grid b {
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .tool-result-box.warn strong,
+html.ug-dark .tool-result-box.warn .tool-result-status {
+  color: #fbbf24;
+}
+
+html.ug-dark .tool-result-status {
+  color: #34d399;
+}
+
+html.ug-dark .cost-breakdown .cost-grand {
+  border-top-color: var(--ug-border);
+}
+
+html.ug-dark .cost-diff-banner {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-accent-border);
+  color: var(--ug-text);
+}
+
+html.ug-dark .faq-item {
+  background: var(--ug-surface);
+  border-color: var(--ug-border);
+}
+
+html.ug-dark .faq-item summary {
+  color: var(--ug-text);
+}
+
+html.ug-dark .faq-item summary small {
+  background: var(--ug-accent-soft);
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .faq-item p {
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .metric-toggle {
+  background: var(--ug-surface-subtle);
+  border: 1px solid var(--ug-border);
+}
+
+html.ug-dark .metric-toggle button {
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .metric-toggle button.active {
+  background: var(--ug-surface);
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .leaflet-map-container {
+  border-color: var(--ug-border);
+  background: var(--ug-surface-subtle);
+}
+
+html.ug-dark .map-school-list button,
+html.ug-dark .map-campus-list button {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-border);
+  color: var(--ug-text);
+}
+
+html.ug-dark .map-school-list button:hover,
+html.ug-dark .map-campus-list button:hover {
+  border-color: var(--ug-accent-border);
+}
+
+html.ug-dark .map-school-list button.active,
+html.ug-dark .map-campus-list button.active {
+  background: var(--ug-accent-soft);
+  border-color: var(--ug-accent-border);
+}
+
+html.ug-dark .map-school-list strong,
+html.ug-dark .map-campus-list strong {
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .map-school-list span {
+  color: var(--ug-text);
+}
+
+html.ug-dark .map-school-list small,
+html.ug-dark .map-campus-list span,
+html.ug-dark .map-legend {
+  color: var(--ug-text-2);
+}
+
+/* AdminPortal dark mode & governance polish */
+.to-admin-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.to-audit-action-import {
+  background: var(--ug-accent-soft) !important;
+  color: var(--ug-accent-ink) !important;
+}
+
+html.ug-dark .admin-edit-modal {
+  background: var(--ug-surface);
+  border: 1px solid var(--ug-border);
+  color: var(--ug-text);
+}
+
+html.ug-dark .admin-cutoff-grid,
+html.ug-dark .milestone-admin-row,
+html.ug-dark .import-preview-box,
+html.ug-dark .existing-cutoffs-box {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-border);
+}
+
+html.ug-dark .audit-badge,
+html.ug-dark .clean-table code {
+  background: var(--ug-surface-subtle);
+  color: var(--ug-accent-ink);
+  border: 1px solid var(--ug-border);
+}
+
+html.ug-dark .score-pill-mini {
+  background: var(--ug-accent-soft);
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .progress-track {
+  background: var(--ug-surface-subtle);
+}
+
+html.ug-dark .status-pill.tone-good {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+html.ug-dark .status-pill.tone-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+html.ug-dark .button.danger-outline {
+  background: transparent;
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html.ug-dark .button.danger-outline:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: #f87171;
+}
+
+/* ── Responsive Breakpoints (<= 960px, <= 640px) ── */
+@media (max-width: 960px) {
+  .ug-four-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .to-coverage-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .to-coverage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .milestone-admin-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .ug-four-steps {
+    grid-template-columns: 1fr !important;
+  }
+  .to-ruler {
+    display: none;
+  }
+  .to-bench-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .to-presets-grid,
+  .to-coverage-grid,
+  .to-coverage-kpis {
+    grid-template-columns: 1fr;
+  }
+  .milestone-admin-row,
+  .admin-cutoff-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .to-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .admin-toolbar select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

@@ -9,6 +9,7 @@ import { questionVersion, questionNotice } from '../data/questions.mjs';
 import { calculateResult, combinationScores, fields, interestFit, subjects } from '../shared/domain.mjs';
 import {availableStudentMethods,exclusiveSubjectGroups,profileCombinations,otherExams} from '../shared/admission-profile.mjs';
 import {registerNewsPublicRoutes,registerNewsPrivateRoutes,registerNewsDispatchRoute} from './news-subscriptions.mjs';
+import {registerPublicSettingsRoutes,registerRoleRoutes} from './roles-routes.mjs';
 import {admissionExtrasSchema} from './admission-extras-schema.mjs';
 import {hasAdmissionExtras} from '../shared/admission-extras.mjs';
 
@@ -17,7 +18,7 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const passwordSchema = z.string().min(8, 'Mật khẩu cần ít nhất 8 ký tự.').max(128);
 const emailSchema = z.string().trim().toLowerCase().email('Email chưa đúng định dạng.').max(254);
-const safeUser = user => ({ id: user.id, email: user.email, name: user.name, school: user.school, grade: user.grade });
+const safeUser = user => ({ id: user.id, email: user.email, name: user.name, school: user.school, grade: user.grade, role: user.role || 'student' });
 const cookieToken = req => (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('unigate_session='))?.slice(16) || '';
 const publicResult = row => ({ id: row.id, scores: parseJson(row.scores), answers: parseJson(row.answers), code: row.code, version: row.version, createdAt: row.created_at });
 const answerSchema = z.record(z.string().regex(/^([1-9]|[1-5][0-9]|60)$/), z.number().int().min(1).max(5));
@@ -89,10 +90,18 @@ export function createApp() {
   const authLimiter = rateLimit({ windowMs: 15*60*1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Bạn thử quá nhiều lần. Hãy thử lại sau 15 phút.' } });
   app.get('/api/health', async (req,res) => { await query('SELECT 1'); res.json({ ok: true, database: 'MySQL' }); });
   app.post('/api/auth/register', authLimiter, async (req,res) => {
-    const body = z.object({ name: z.string().trim().min(2).max(80), email: emailSchema, password: passwordSchema }).parse(req.body);
+    const body = z.object({
+      name: z.string().trim().min(2).max(80),
+      email: emailSchema,
+      password: passwordSchema,
+      role: z.enum(['student','counselor']).optional().default('student'),
+      school: z.string().trim().max(120).optional().default(''),
+    }).superRefine((val,ctx)=>{
+      if(val.role==='counselor'&&val.school.length<2)ctx.addIssue({code:'custom',path:['school'],message:'Vui lòng nhập tên trường THPT công tác.'});
+    }).parse(req.body);
     const hash = await hashPassword(body.password);
     let result;
-    try { result = await query('INSERT INTO users (name,email,password_hash) VALUES (?,?,?)', [body.name, body.email, hash]); }
+    try { result = await query('INSERT INTO users (name,email,password_hash,role,school,grade) VALUES (?,?,?,?,?,?)', [body.name, body.email, hash, body.role, body.school, body.role==='counselor'?'other':'12']); }
     catch (error) { if (error.code === 'ER_DUP_ENTRY') throw fail(409,'Email này đã có tài khoản.'); throw error; }
     await createSession(res, result.insertId);
     res.status(201).json(safeUser((await query('SELECT * FROM users WHERE id=?',[result.insertId]))[0]));
@@ -101,6 +110,7 @@ export function createApp() {
     const body = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).parse(req.body);
     const [user] = await query('SELECT * FROM users WHERE email=?', [body.email]);
     if (!user || !await verifyPassword(body.password, user.password_hash)) throw fail(401,'Email hoặc mật khẩu chưa đúng.');
+    if (user.is_active === 0) throw fail(403,'Tài khoản này đang bị tạm khóa. Liên hệ quản trị viên.');
     await createSession(res,user.id); res.json(safeUser(user));
   });
   app.post('/api/auth/logout', async (req,res) => {
@@ -112,8 +122,10 @@ export function createApp() {
     const majors = (await query('SELECT data FROM majors ORDER BY id')).map(row => parseJson(row.data));
     res.json({ universities, majors, fields, updatedAt: '2026-11-26' });
   });
+  registerPublicSettingsRoutes(app);
   app.use('/api',authenticate);
   registerNewsPrivateRoutes(app);
+  registerRoleRoutes(app);
   app.get('/api/me', (req,res) => res.json(safeUser(req.user)));
   app.put('/api/me', async (req,res) => {
     const body = z.object({ name:z.string().trim().min(2).max(80), school:z.string().trim().max(120), grade:z.enum(['10','11','12','other']) }).parse(req.body);
@@ -143,12 +155,26 @@ export function createApp() {
   });
   app.delete('/api/draft',async (req,res) => { await query('DELETE FROM drafts WHERE user_id=?',[req.user.id]); res.json({ ok:true }); });
   app.post('/api/results', async (req,res) => {
-    const body = z.object({ answers:answerSchema, version:z.literal(questionVersion), requestId:z.string().uuid() }).parse(req.body);
-    const questions = (await query('SELECT id,group_code FROM questions WHERE version=? ORDER BY id',[questionVersion])).map(q => ({ id:q.id,group:q.group_code }));
-    if (questions.length !== 60 || Object.keys(body.answers).length !== 60) throw fail(400,'Cần hoàn thành đủ 60 câu hỏi.');
-    const calculated = calculateResult(questions,body.answers);
+    const body = z.object({
+      answers:answerSchema,
+      version:z.literal(questionVersion),
+      requestId:z.string().uuid(),
+      mode:z.enum(['mini','full']).optional(),
+    }).parse(req.body);
+    const allQuestions = (await query('SELECT id,group_code FROM questions WHERE version=? ORDER BY id',[questionVersion])).map(q => ({ id:q.id,group:q.group_code }));
+    const answerKeys = Object.keys(body.answers).map(Number);
+    const isMini = body.mode === 'mini' || (!body.mode && answerKeys.length === 30 && answerKeys.every(id => id >= 1 && id <= 30));
+    const expectedCount = isMini ? 30 : 60;
+    const activeQuestions = isMini ? allQuestions.slice(0,30) : allQuestions;
+    const scopedAnswers = isMini
+      ? Object.fromEntries(Object.entries(body.answers).filter(([k]) => Number(k) >= 1 && Number(k) <= 30))
+      : body.answers;
+    if (activeQuestions.length !== expectedCount || Object.keys(scopedAnswers).length !== expectedCount) {
+      throw fail(400,`Cần hoàn thành đủ ${expectedCount} câu hỏi.`);
+    }
+    const calculated = calculateResult(activeQuestions,scopedAnswers);
     const result = await transactionForUser(req.user.id,async c => {
-      await c.execute('INSERT INTO results (user_id,request_id,answers,scores,code,version) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE request_id=VALUES(request_id)',[req.user.id,body.requestId,JSON.stringify(body.answers),JSON.stringify(calculated.scores),calculated.code,questionVersion]);
+      await c.execute('INSERT INTO results (user_id,request_id,answers,scores,code,version) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE request_id=VALUES(request_id)',[req.user.id,body.requestId,JSON.stringify(scopedAnswers),JSON.stringify(calculated.scores),calculated.code,questionVersion]);
       await c.execute('DELETE FROM drafts WHERE user_id=?',[req.user.id]);
       const [rows] = await c.execute('SELECT * FROM results WHERE user_id=? AND request_id=?',[req.user.id,body.requestId]); return rows[0];
     });

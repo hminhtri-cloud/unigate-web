@@ -20,12 +20,7 @@ export function majorGuide(choice,majors,universities) {
     // để chứng minh các nội dung học/thời lượng chưa đối chiếu.
     catalogSource:m.source,
   }));
-  let preparationField=choice.field;
-  // Một số tên ngành nằm ở nhóm tổng hợp trong dữ liệu tuyển sinh cũ.
-  if(/công nghệ sinh học|khoa học đất|rau hoa quả/i.test(choice.name))preparationField='bio';
-  if(/công nghệ tài chính/i.test(choice.name))preparationField='business';
-  if(/kỹ thuật xây dựng/i.test(choice.name))preparationField='engineering';
-  const [skills,interests]=guidePreparation[preparationField];
+  const [skills,interests]=guidePreparation[choice.field]||guidePreparation['34'];
   return {
     name:choice.name,field:fields[choice.field].name,holland:choice.holland,
     topicCovered:!!topic,

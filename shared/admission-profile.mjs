@@ -1,6 +1,8 @@
 import {combinationScores,combinations,admissionMethodLabel} from './domain.mjs';
 
 export const otherExams={
+  vsat:{label:'V-SAT (tổng 3 môn)',method:'vsat',scale:450},
+  hsca:{label:'H-SCA (ĐGNL ĐH Sư phạm TP.HCM)',method:'dgnl-special-hcmue',scale:30},
   hsa:{label:'ĐGNL ĐHQG Hà Nội (HSA)',method:'dgnl-hn',scale:150},
   tsa:{label:'Đánh giá tư duy Bách khoa Hà Nội (TSA)',method:'tsa',scale:100},
   sat:{label:'SAT',method:'sat',scale:1600},
@@ -45,7 +47,7 @@ export function matchAdmissionProfile(major,scores) {
   const matches=[],unknown=[],pending=[];
   let incompatible=false;
   for(const route of routes){
-    if(!['thpt','thpt-weighted','dgnl','dgnl-hn','tsa','sat'].includes(route.method)){
+    if(!['thpt','thpt-weighted','dgnl','dgnl-hn','tsa','sat','vsat','dgnl-special-hcmue'].includes(route.method)){
       unknown.push(route.method);continue;
     }
     const studentMethod=route.method==='thpt-weighted'?'thpt':route.method;

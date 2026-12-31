@@ -4,11 +4,12 @@ import {majors,universities} from '../data/catalog.mjs';
 import {majorChoiceDiscovery,majorChoiceKey,majorChoices,matchesSelectedMajor,normalizeSelectedMajorKeys,schoolProgramGroups,sortMajorChoices,sortMatchingSchools} from '../shared/domain.mjs';
 import {majorIdentity,toggleMajorGroup} from '../shared/major-selection.mjs';
 import {majorGuide} from '../shared/major-guides.mjs';
+import {groupChoicesByMoetGroup,pickPrimaryMoetCode,resolveMoetGroup} from '../shared/moet-groups.mjs';
 
 test('reviewed delivery variants share a discovery choice while exact programmes and evidence remain distinct',()=>{
-  const choices=majorChoices(majors),it=choices.find(c=>c.key==='it|Công nghệ thông tin');
-  assert.equal(choices.length,334);
-  assert.equal(choices.reduce((sum,c)=>sum+c.programCount,0),1262);
+  const choices=majorChoices(majors),it=choices.find(c=>c.key==='48|Công nghệ thông tin');
+  assert.equal(choices.length,625);
+  assert.equal(choices.reduce((sum,c)=>sum+c.programCount,0),3580);
   assert.ok(it.names.includes('Công nghệ thông tin (chất lượng cao)'));
   assert.ok(it.names.includes('Công nghệ thông tin (cơ sở Hậu Giang)'));
   for(const id of ['CTU-7480201','CTU-7480201C','CTU-7480201H']){
@@ -20,28 +21,28 @@ test('reviewed delivery variants share a discovery choice while exact programmes
   assert.equal(programmes.find(p=>p.id==='CTU-7480201C').name,'Công nghệ thông tin (chất lượng cao)');
   assert.equal(programmes.find(p=>p.id==='CTU-7480201C').evidence,null);
   assert.ok(programmes.find(p=>p.id==='CTU-7480201').evidence);
-  assert.equal(majorIdentity({field:'language',name:'Ngôn ngữ Hàn',code:'7220210'}).name,'Ngôn ngữ Hàn Quốc');
-  assert.equal(majorChoiceKey({field:'bio',name:'Đảm bảo chất lượng và An toàn thực phẩm',code:'7540106'}),'bio|Đảm bảo chất lượng và an toàn thực phẩm');
+  assert.equal(majorIdentity({field:'22',name:'Ngôn ngữ Hàn',code:'7220210'}).name,'Ngôn ngữ Hàn Quốc');
+  assert.equal(majorChoiceKey({field:'54',name:'Đảm bảo chất lượng và An toàn thực phẩm',code:'7540106'}),'54|Đảm bảo chất lượng và an toàn thực phẩm');
   // Same codes are not sufficient: the source catalogue has a code reused by
   // different names, and a specialisation is not just a delivery variant.
   const distinct=['Kỹ thuật dữ liệu','Mạng máy tính và truyền thông dữ liệu','Công nghệ thông tin','Khoa học máy tính','Kỹ thuật máy tính (Thiết kế vi mạch bán dẫn)'];
-  assert.equal(new Set(distinct.map(name=>majorChoiceKey({field:'it',name,code:'7480102'}))).size,distinct.length);
-  const wrongCode={field:'it',name:'Công nghệ thông tin (chất lượng cao)',code:'7480101C'};
+  assert.equal(new Set(distinct.map(name=>majorChoiceKey({field:'48',name,code:'7480102'}))).size,distinct.length);
+  const wrongCode={field:'48',name:'Công nghệ thông tin (chất lượng cao)',code:'7480101C'};
   assert.notEqual(majorChoiceKey(wrongCode),it.key);
   assert.notEqual(majorChoiceKey(majors.find(m=>m.id==='HCMUS-7480201_NN')),it.key);
 });
 
 test('legacy selections migrate without duplicates or losing campus-specific programme coverage',()=>{
   const next=normalizeSelectedMajorKeys(['it|Công nghệ thông tin (chất lượng cao)','it|Công nghệ thông tin','it|Công nghệ thông tin (cơ sở Hậu Giang)','social|Công nghệ sinh học'],majors);
-  assert.deepEqual(next,['it|Công nghệ thông tin','bio|Công nghệ sinh học']);
+  assert.deepEqual(next,['48|Công nghệ thông tin','42|Công nghệ sinh học']);
   assert.equal(matchesSelectedMajor(majors.find(m=>m.id==='CTU-7480201H'),next),true);
   assert.deepEqual(normalizeSelectedMajorKeys(next,majors),next);
 });
 
 test('bulk selection covers an entire group, supports partial choices and never clears another group',()=>{
-  const choices=majorChoices(majors),business=choices.filter(c=>c.field==='business');
+  const choices=majorChoices(majors),business=choices.filter(c=>c.field==='34');
   assert.ok(business.length>36,'exercise choices spanning at least three pages');
-  const other='it|Công nghệ thông tin';
+  const other='48|Công nghệ thông tin';
   const partial=[other,business[0].key];
   const all=toggleMajorGroup(partial,business);
   assert.equal(all.length,business.length+1);
@@ -54,7 +55,7 @@ test('bulk selection covers an entire group, supports partial choices and never 
 
 test('choice ordering prioritises actual specialist-school offerings and identifies group-only admissions',()=>{
   const choices=majorChoiceDiscovery(majors,universities);
-  const it=sortMajorChoices(choices.filter(c=>c.field==='it').map(c=>({...c,fit:c.name==='Tin học ứng dụng'?100:10})));
+  const it=sortMajorChoices(choices.filter(c=>c.field==='48').map(c=>({...c,fit:c.name==='Tin học ứng dụng'?100:10})));
   assert.equal(it[0].name,'An toàn thông tin');
   assert.equal(it[0].schools[0].id,'UIT');
   assert.ok(!it[0].schools.some(u=>u.id==='HCMUS'),'do not invent an HCMUS information-security programme');
@@ -101,15 +102,38 @@ test('multiple fields alternate specialist schools without duplicates or losing 
 test('school programme groups use canonical selections and reviewed admission groups exactly once',()=>{
   const programmes=[
     majors.find(m=>m.id==='HCMUS-7460108_NN'),
-    {id:'legacy-bio',field:'social',name:'Công nghệ sinh học'},
-    {id:'business',field:'business',name:'Quản trị kinh doanh'},
+    {id:'legacy-bio',field:'31',name:'Công nghệ sinh học'},
+    {id:'business',field:'34',name:'Quản trị kinh doanh'},
   ];
   assert.ok(programmes[0]);
-  const keys=['it|Khoa học dữ liệu','bio|Công nghệ sinh học','business|Quản trị kinh doanh'];
+  const keys=['46|Khoa học dữ liệu','42|Công nghệ sinh học','34|Quản trị kinh doanh'];
   const grouped=schoolProgramGroups(programmes,keys);
-  assert.deepEqual(grouped.map(g=>g.field),['it','bio','business']);
+  assert.deepEqual(grouped.map(g=>g.field),['46','42','34']);
   assert.deepEqual(grouped.flatMap(g=>g.programs),programmes);
   const overlapping=schoolProgramGroups([programmes[0]],[...keys,majorChoiceKey(programmes[0])]);
   assert.equal(overlapping.flatMap(g=>g.programs).length,1);
   assert.deepEqual(schoolProgramGroups([],keys),[]);
+});
+
+test('MOET 3-level hierarchy groups all 625 choices into 4-digit Nhóm ngành with 7-digit codes intact',()=>{
+  const byKey=new Map();
+  for(const m of majors){
+    const k=majorChoiceKey(m);
+    if(!byKey.has(k))byKey.set(k,[]);
+    byKey.get(k).push(m);
+  }
+  const enriched=majorChoices(majors).map(c=>{
+    const primaryCode=pickPrimaryMoetCode(byKey.get(c.key),c.field);
+    const moetGroup=resolveMoetGroup(c,primaryCode);
+    return {...c,primaryCode,moetGroup};
+  });
+  const itGroups=groupChoicesByMoetGroup(enriched.filter(c=>c.field==='48'));
+  assert.deepEqual(itGroups.map(g=>g.code),['4801','4802']);
+  const cs=itGroups[0].choices.find(c=>c.name==='Khoa học máy tính');
+  const it=itGroups[1].choices.find(c=>c.name==='Công nghệ thông tin');
+  assert.equal(cs?.primaryCode,'7480101');
+  assert.equal(it?.primaryCode,'7480201');
+  const allGrouped=groupChoicesByMoetGroup(enriched);
+  assert.equal(allGrouped.reduce((s,g)=>s+g.choices.length,0),enriched.length);
+  assert.ok(allGrouped.every(g=>/^\d{4}$/.test(g.code)&&g.name.length>0));
 });

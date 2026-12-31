@@ -2,7 +2,7 @@ import {defineConfig} from '@playwright/test';
 
 export default defineConfig({
   testDir:'./tests/browser',
-  testMatch:'simplified.spec.mjs',
+  testMatch:['simplified.spec.mjs','new-features.spec.mjs'],
   timeout:45000,
   workers:1,
   use:{baseURL:'http://127.0.0.1:5185',headless:true,trace:'retain-on-failure'},

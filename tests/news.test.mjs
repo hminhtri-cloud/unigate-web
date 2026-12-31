@@ -109,7 +109,7 @@ test('alternative postgraduate and continuing-education wording stays outside st
 });
 
 test('configured schools only grant catalogue official hosts, never third-party score sites',async()=>{
-  assert.equal(newsSources.length,100);
+  assert.equal(newsSources.length,286);
   assert.ok(newsSources.every(s=>s.hosts.length&&s.entries.every(url=>allowedUrl(url,s))));
   const agu=newsSources.find(s=>s.id==='AGU');assert.ok(!agu.hosts.includes('diemthi.tuyensinh247.com'));
   const data=JSON.parse(await readFile(new URL('../data/admission-news.json',import.meta.url),'utf8'));

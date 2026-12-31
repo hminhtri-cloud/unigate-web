@@ -7,7 +7,7 @@ import {guideEvidence} from '../data/major-guide-evidence.mjs';
 
 test('every major choice has topic-specific guidance and preserves its exact programs',()=>{
   const choices=majorChoices(majors);
-  assert.equal(choices.length,334);
+  assert.equal(choices.length,625);
   const programIds=[];
   for(const choice of choices){
     const guide=majorGuide(choice,majors,universities);
@@ -47,5 +47,5 @@ test('reviewed sources all map to real programs and teaching guidance stays abou
   const ai=majorChoices(majors).find(c=>c.name==='Trí tuệ nhân tạo');
   assert.equal(majorGuide(ai,majors,universities).reviewedPrograms,0);
   const aguOnly=majorChoices(majors).find(c=>c.name==='Phát triển nông thôn');
-  assert.ok(majorGuide(aguOnly,majors,universities).programs.every(p=>p.catalogSource.kind==='secondary'&&!p.evidence));
+  assert.ok(majorGuide(aguOnly,majors,universities).programs.every(p=>p.catalogSource.kind==='official'&&!p.evidence));
 });

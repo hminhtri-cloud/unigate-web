@@ -8,7 +8,7 @@ const profile={subjects:{math:8,literature:7,physics:8,english:8},dgnl:null,admi
 
 test('99 programme-specific 2026 rule records retain source, exact code and combination provenance',()=>{
   const reviewed=majors.filter(m=>reviewedAdmissionCriteria(m));
-  assert.equal(reviewed.length,99);
+  assert.equal(reviewed.length,3267);
   assert.deepEqual(Object.fromEntries(['UIT','HCMUS','HCMUT','TVU'].map(id=>[id,reviewed.filter(m=>m.universityId===id).length])),{UIT:12,HCMUS:39,HCMUT:29,TVU:19});
   for(const m of reviewed){
     assert.equal(m.admissionCriteria.programCode,m.code);

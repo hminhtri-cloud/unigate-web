@@ -7,6 +7,8 @@ import {annualEstimateLabel,durationLabel,estimatedAnnualTuition} from '../share
 import {featuredSchools,schoolProfiles} from '../data/school-profiles.mjs';
 import {admissionReviewInfo} from '../shared/admission-profile.mjs';
 import {admissionCriteriaCheck,reviewedAdmissionCriteria} from '../shared/admission-criteria.mjs';
+import {compareAllMatchedMethods,compareMajorWithStudentScores} from '../shared/admission-tools.mjs';
+import {getSchoolAnnualTuitionSummary} from '../shared/school-tuition-ranges.mjs';
 export function Link({to,children,...props}) { return <a href={`#/${to || ''}`} {...props}>{children}</a>; }
 export function Brand() { return <Link to="" className="brand"><span className="brand-mark"><GraduationCap size={27}/></span><span>Uni<span>Gate</span></span></Link>; }
 export function Button({children,className='',busy=false,...props}) { return <button {...props} disabled={props.disabled || busy} className={`button ${className}`} aria-busy={busy}>{busy && <LoaderCircle size={17} className="spin"/>}{children}</button>; }
@@ -15,7 +17,8 @@ export function Notice({children}) { return <div className="notice"><Info size={
 export function Empty({title,children,action}) { return <div className="empty"><span className="empty-icon"><Search size={30}/></span><h3>{title}</h3><p>{children}</p>{action}</div>; }
 export function PageTitle({title,children,action}) { return <div className="page-title"><div><h1>{title}</h1>{children && <p>{children}</p>}</div>{action}</div>; }
 export function MoreInfo({title='Thông tin thêm',children,className=''}) {return <details className={`more-info ${className}`}><summary>{title}</summary><div className="more-info-content">{children}</div></details>;}
-export function ChoiceSteps({step}) {return <nav className="choice-step" aria-label="Các bước chọn ngành và trường">{[['explore','1. Chọn ngành'],['admission-scores','2. Nhập điểm'],['universities','3. Chọn trường']].map(([to,label],index)=><React.Fragment key={to}>{index>0&&<span aria-hidden="true">→</span>}{step===index+1?<strong aria-current="step">{label}</strong>:<Link to={to}>{label}</Link>}</React.Fragment>)}</nav>;}
+export function ChoiceSteps({step}) {return <nav className="choice-step" aria-label="Luồng đã chọn ngành">{[['explore','1. Chọn ngành'],['admission-scores','2. Nhập điểm'],['suggestions?mode=majors','3. Gợi ý trường']].map(([to,label],index)=><React.Fragment key={to}>{index>0&&<span aria-hidden="true">→</span>}{step===index+1?<strong aria-current="step">{label}</strong>:<Link to={to}>{label}</Link>}</React.Fragment>)}</nav>;}
+export function DiscoverSteps({step}) {return <nav className="choice-step" aria-label="Luồng chưa biết học gì">{[['holland?flow=discover','1. Holland'],['admission-scores?flow=discover','2. Nhập điểm'],['suggestions?mode=holland','3. Gợi ý ngành & trường']].map(([to,label],index)=><React.Fragment key={to}>{index>0&&<span aria-hidden="true">→</span>}{step===index+1?<strong aria-current="step">{label}</strong>:<Link to={to}>{label}</Link>}</React.Fragment>)}</nav>;}
 export function SourceLink({source}) { return <a className="source-link" href={source.url} target="_blank" rel="noreferrer">{source.kind==='secondary'?'Nguồn tham khảo':'Nguồn chính thức'} <ExternalLink size={13}/></a>; }
 export function Modal({title,onClose,children}) {
   const ref=useRef(null),id=useId();
@@ -76,25 +79,72 @@ export function SchoolDetail({university,onClose,field}) {
         {profile?.phone&&<p><strong>Liên hệ tư vấn:</strong> {profile.phone}</p>}
         {profile?.email&&<p><strong>Email:</strong> <a className="text-link" href={`mailto:${profile.email}`}>{profile.email}</a></p>}
         <p><strong>Lĩnh vực trong danh mục:</strong> {offeredFields.map(key=>fields[key].name).join(' · ')}</p>
-        <div className="school-profile-links"><a className="source-link" href={university.website} target="_blank" rel="noreferrer">Website trường <ExternalLink size={13}/></a>{profile?.links.map(([label,url])=><a key={url} className="source-link" href={url} target="_blank" rel="noreferrer">{label} <ExternalLink size={13}/></a>)}</div>
+        <div className="school-profile-links"><Link to={`school?id=${encodeURIComponent(university.id)}`} className="source-link" onClick={onClose}>Mở trang chi tiết trường <ArrowRight size={13}/></Link><a className="source-link" href={university.website} target="_blank" rel="noreferrer">Website trường <ExternalLink size={13}/></a>{profile?.links.map(([label,url])=><a key={url} className="source-link" href={url} target="_blank" rel="noreferrer">{label} <ExternalLink size={13}/></a>)}</div>
         {profile&&<p className="caption">Liên hệ và liên kết đối chiếu {profile.checkedAt} từ <a href={profile.source} target="_blank" rel="noreferrer" className="text-link">trang chính thức</a>. Cơ sở học có thể khác theo mã chương trình; xem thông báo nhập học của đúng khóa.</p>}
       </section>
       <section className="guide-section"><h3>Dữ liệu chương trình đã đối chiếu</h3><p>{programs.length} chương trình trong danh mục · {programs.filter(m=>m.admissionScores.length).length} có điểm chuẩn · {programs.filter(m=>m.tuition).length} có thông tin học phí · {programs.filter(m=>m.duration).length} có thời lượng.</p><Notice>{university.coverage}</Notice><SourceLink source={university.source}/><p className="caption">Khi so sánh trường, xem thêm chương trình học, học phí và khoản thu khác, địa điểm học thực tế, thực tập, chuẩn ngoại ngữ, điều kiện học bổng và ký túc xá từ các nguồn của trường.</p></section>
     </div>
   </Modal>;
 }
-export function MajorCard({major,fit,onDetail,showWishButton=false}) {
-  const {catalog,wishes,toggleWish,compare,toggleCompare,notify}=useApp();
+function CardScoreComparison({major,scores,compositeMap}){
+  const list=compareAllMatchedMethods(major,scores,compositeMap);
+  if(list.length){
+    return <div className="card-score-compare-list">
+      {list.map(cmp=>{
+        const scaleThreshold=cmp.scale===1200?30:cmp.scale===100?3:1;
+        const posThreshold=cmp.scale===1200?10:cmp.scale===100?1:0.5;
+        const tone=cmp.diff>=posThreshold?'positive':cmp.diff>=-scaleThreshold?'close':'below';
+        const sign=cmp.diff>0?'+':'';
+        return <div key={`${cmp.method}-${cmp.comboCode}`} className={`card-score-compare ${tone}`}>
+          <strong>{sign}{cmp.diff.toLocaleString('vi-VN',{maximumFractionDigits:2})}đ · {cmp.methodName}</strong>
+          <span>Bạn: {cmp.studentScore.toLocaleString('vi-VN',{maximumFractionDigits:2})} ({cmp.comboCode}) · Chuẩn {cmp.year}: {cmp.cutoff.toLocaleString('vi-VN',{maximumFractionDigits:2})}/{cmp.scale}</span>
+        </div>;
+      })}
+    </div>;
+  }
+  const first=(major.admissionScores||[])[0];
+  if(first){
+    const label=first.method==='thpt-equivalent'?'THPT quy đổi':(first.methodLabel||admissionMethodLabel[first.method]||first.method);
+    return <div className="card-score-compare neutral">
+      <span>Chuẩn {first.year}: <strong>{first.value.toLocaleString('vi-VN',{maximumFractionDigits:2})}{first.scale!=null?`/${first.scale}`:'đ'}</strong> ({label})</span>
+    </div>;
+  }
+  return <div className="card-score-compare neutral"><span>Chưa có điểm chuẩn đối chiếu</span></div>;
+}
+
+export function MajorCard({major,fit,onDetail,showWishButton=false,studentScores=null,compositeMap=null}) {
+  const {catalog,wishes,toggleWish,compare,toggleCompare,notify,scores}=useApp();
   const [busy,setBusy]=useState(false);
   const university=catalog.universities.find(u=>u.id===major.universityId),saved=wishes.some(w=>w.majorId===major.id);
   async function changeWish(){if(busy)return;setBusy(true);try{await toggleWish(major.id);}catch(e){notify(e.message,'error');}finally{setBusy(false);}}
-  return <article className="major-card"><div className="card-top"><span className={`school-badge school-${university.id}`}>{university.id}</span>{!showWishButton&&<button disabled={busy} className={`icon-button ${saved?'saved':''}`} aria-label={`${saved?'Bỏ lưu':'Lưu'} ${major.name}`} onClick={changeWish}><Bookmark size={20} fill={saved?'currentColor':'none'}/></button>}</div>
+  const activeScores=studentScores||scores;
+
+  if(showWishButton){
+    return <article className="major-card major-card-clean">
+      <div className="card-top">
+        <span className="field-label">{fields[major.field].name}{major.educationLevel==='college'?' · Cao đẳng':''}</span>
+        <button className={`icon-button ${compare.includes(major.id)?'saved':''}`} onClick={()=>toggleCompare(major.id)} aria-label={`So sánh ${major.name}`} aria-pressed={compare.includes(major.id)} title="So sánh ngành này">{compare.includes(major.id)?<Check size={17}/>:<GitCompareArrows size={17}/>}</button>
+      </div>
+      <h3><button className="text-button" onClick={()=>onDetail(major)}>{major.name}</button></h3>
+      <CardScoreComparison major={major} scores={activeScores} compositeMap={compositeMap}/>
+      <AdmissionMatch major={major} compact/>
+      {(major.tuition||major.duration)&&<div className="major-facts major-facts-clean">
+        {major.tuition&&<div><small>Học phí{major.tuition?.year?` · ${major.tuition.year}`:''}</small><TuitionSummary major={major}/></div>}
+        {major.duration&&<div><small>Thời gian</small><strong>{durationLabel(major.duration)}</strong></div>}
+      </div>}
+      <div className="card-footer">
+        <button className="text-link" onClick={()=>onDetail(major)}>Xem chi tiết <ArrowRight size={15}/></button>
+      </div>
+      <Button busy={busy} className={`wish-choice-button ${saved?'wish-selected':'primary'}`} aria-label={`${saved?'Bỏ chọn':'Chọn'} nguyện vọng ${major.name}`} aria-pressed={saved} onClick={changeWish}>{saved?<Check size={18}/>:<Bookmark size={18}/>} {saved?'Đã chọn nguyện vọng':'Chọn nguyện vọng'}</Button>
+    </article>;
+  }
+
+  return <article className="major-card"><div className="card-top"><span className={`school-badge school-${university.id}`}>{university.id}</span><button disabled={busy} className={`icon-button ${saved?'saved':''}`} aria-label={`${saved?'Bỏ lưu':'Lưu'} ${major.name}`} onClick={changeWish}><Bookmark size={20} fill={saved?'currentColor':'none'}/></button></div>
     <span className="field-label">{fields[major.field].name}{major.educationLevel==='college'?' · Cao đẳng':''}</span><h3><button className="text-button" onClick={()=>onDetail(major)}>{major.name}</button></h3><p className="school-name">{university.name}</p>
     <div className="major-tags"><span>{major.admissionYear?`Tuyển sinh ${major.admissionYear}`:'Danh mục đào tạo'}</span><span>{major.holland}</span>{!major.verified&&<span className="amber">{major.source.kind==='secondary'?'Nguồn thứ cấp':'Chưa đối chiếu cơ sở tuyển sinh'}</span>}</div>
     <AdmissionMatch major={major} compact/>
-    <div className="major-facts"><div><small>Học phí{major.tuition?.year?` · ${major.tuition.year}`:''}</small><TuitionSummary major={major}/></div>{major.duration&&<div><small>Thời gian đào tạo</small><strong>{durationLabel(major.duration)}</strong></div>}{fit!=null&&<div><small>Chỉ số sở thích</small><strong className="blue">{fit}/100</strong></div>}<div className="cutoff-fact"><small>Điểm chuẩn theo từng phương thức</small><AdmissionScores major={major} compact/></div></div>
+    <div className="major-facts">{major.tuition&&<div><small>Học phí{major.tuition?.year?` · ${major.tuition.year}`:''}</small><TuitionSummary major={major}/></div>}{major.duration&&<div><small>Thời gian đào tạo</small><strong>{durationLabel(major.duration)}</strong></div>}<div className="cutoff-fact"><small>Điểm chuẩn theo từng phương thức</small><AdmissionScores major={major} compact/></div></div>
     <div className="card-footer"><button className="text-link" onClick={()=>onDetail(major)}>Khám phá ngành <ArrowRight size={15}/></button><button className={`icon-button ${compare.includes(major.id)?'saved':''}`} onClick={()=>toggleCompare(major.id)} aria-label={`So sánh ${major.name}`} aria-pressed={compare.includes(major.id)}>{compare.includes(major.id)?<Check size={18}/>:<GitCompareArrows size={18}/>}</button></div>
-    {showWishButton&&<Button busy={busy} className={`wish-choice-button ${saved?'wish-selected':'primary'}`} aria-label={`${saved?'Bỏ chọn':'Chọn'} nguyện vọng ${major.name}`} aria-pressed={saved} onClick={changeWish}>{saved?<Check size={18}/>:<Bookmark size={18}/>} {saved?'Đã chọn nguyện vọng':'Chọn nguyện vọng'}</Button>}
   </article>;
 }
 export function MajorDetail({major,onClose}) {
@@ -105,7 +155,7 @@ export function MajorDetail({major,onClose}) {
   return <Modal title={major.name} onClose={onClose}><p className="muted">{university.name} · {university.id}</p><div className="major-tags"><span>{fields[major.field].name}</span><span>Mã: {major.code || 'Chưa đối chiếu'}</span></div>
     <AdmissionMatch major={major}/>
     {!major.pendingConditionReview&&<AdmissionCriteria major={major}/>}<h3>Khám phá lĩnh vực</h3><p>{major.description}</p><h3>Hướng nghề nghiệp để tìm hiểu</h3><p>{major.careers}.</p><p className="caption">Mô tả lĩnh vực và liên hệ Holland do UniGate biên tập, không phải cam kết việc làm hoặc phân loại chính thức của trường.</p>
-    <div className="detail-grid"><div><small>Chương trình</small><strong>{major.program}</strong></div><div><small>Năm tuyển sinh</small><strong>{major.admissionYear || 'Nguồn chưa chỉ rõ'}</strong></div><div><small>Học phí{major.tuition?.year?` · ${major.tuition.year}`:''}</small><TuitionSummary major={major}/>{major.tuition?.source&&<><p className="caption">{major.tuition.note}</p><a className="source-link" href={major.tuition.source} target="_blank" rel="noreferrer">Nguồn học phí <ExternalLink size={13}/></a></>}</div><div><small>Thời gian đào tạo</small><strong>{durationLabel(major.duration)}</strong>{major.duration&&<a className="source-link" href={major.duration.source} target="_blank" rel="noreferrer">Nguồn thời lượng / tín chỉ <ExternalLink size={13}/></a>}</div></div>
+    <div className="detail-grid"><div><small>Chương trình</small><strong>{major.program}</strong></div><div><small>Năm tuyển sinh</small><strong>{major.admissionYear || 'Nguồn chưa chỉ rõ'}</strong></div><div><small>Học phí{major.tuition?.year?` · ${major.tuition.year}`:''}</small>{major.tuition?<TuitionSummary major={major}/>:<strong>{getSchoolAnnualTuitionSummary(university)||'Chưa đối chiếu'}</strong>}{major.tuition?.source&&<><p className="caption">{major.tuition.note}</p><a className="source-link" href={major.tuition.source} target="_blank" rel="noreferrer">Nguồn học phí <ExternalLink size={13}/></a></>}</div><div><small>Thời gian đào tạo</small><strong>{durationLabel(major.duration)}</strong>{major.duration&&<a className="source-link" href={major.duration.source} target="_blank" rel="noreferrer">Nguồn thời lượng / tín chỉ <ExternalLink size={13}/></a>}</div></div>
     {estimatedAnnualTuition(major)&&<div className="source-box tuition-calculation"><h3>Cách tính học phí bình quân/năm</h3><p>{major.tuition.annualBasis.units} {major.tuition.annualBasis.kind==='credits'?'tín chỉ':'kỳ/đợt thu'} ÷ {major.tuition.annualBasis.years} năm × {money(major.tuition.value)}{major.tuition.maxValue?`–${money(major.tuition.maxValue)}`:''} = <strong>{annualEstimateLabel(estimatedAnnualTuition(major))}</strong>.</p><p className="caption">{major.tuition.annualBasis.note}</p><a className="source-link" href={major.tuition.annualBasis.source} target="_blank" rel="noreferrer">Nguồn lộ trình chương trình <ExternalLink size={13}/></a></div>}
     <Button onClick={()=>setSchoolOpen(true)}>Tìm hiểu trường {university.id} <ArrowRight size={15}/></Button>
     <h3>Điểm chuẩn từng phương thức · Năm 2026</h3><AdmissionScores major={major}/>

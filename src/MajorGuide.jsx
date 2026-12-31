@@ -1,70 +1,603 @@
-import React,{useMemo,useState} from 'react';
-import {Check,ExternalLink} from 'lucide-react';
-import {Button,Modal,Notice,SchoolDetail} from './components';
-import {groups} from '../shared/domain.mjs';
-import {durationLabel} from '../shared/programme-facts.mjs';
-import {featuredForField} from '../data/school-profiles.mjs';
-import {majorGuide} from '../shared/major-guides.mjs';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Briefcase,
+  Building2,
+  Check,
+  Compass,
+  ExternalLink,
+  Link2,
+  Search,
+} from 'lucide-react';
+import { Button, Link, Modal, SchoolDetail } from './components';
+import { money, normalize } from './api';
+import {
+  admissionMethodLabel,
+  fields,
+  groups,
+  schoolDiscoveryPriority,
+  thptSortingScore,
+} from '../shared/domain.mjs';
+import {
+  annualEstimateLabel,
+  durationLabel,
+  estimatedAnnualTuition,
+} from '../shared/programme-facts.mjs';
+import { featuredForField } from '../data/school-profiles.mjs';
+import { majorGuide } from '../shared/major-guides.mjs';
+import { getTuitionPolicyInfo } from '../shared/score-percentiles.mjs';
+import { majorHasAptitudeExam } from '../shared/aptitude-exams.mjs';
+import { getSchoolAnnualTuitionSummary } from '../shared/school-tuition-ranges.mjs';
+import './major-opt.css';
 
-function OfficialLink({url,children}) {
-  return <a className="source-link" href={url} target="_blank" rel="noreferrer">{children} <ExternalLink size={13}/></a>;
+function OfficialLink({ url, children }) {
+  return (
+    <a className="source-link" href={url} target="_blank" rel="noreferrer">
+      {children} <ExternalLink size={12} />
+    </a>
+  );
 }
-function List({items}) {return <ul>{items.map(item=><li key={item}>{item}</li>)}</ul>;}
 
-export function MajorGuide({choice,catalog,selected,onToggle,onClose}) {
-  const guide=useMemo(()=>majorGuide(choice,catalog.majors,catalog.universities),[choice,catalog]);
-  const reviewed=guide.programs.filter(p=>p.duration);
-  const featured=featuredForField(choice.field,catalog.universities,catalog.majors);
-  const [schoolDetail,setSchoolDetail]=useState(null);
-  const schools=[...new Map(guide.programs.map(p=>[p.universityId,p.school])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'vi'));
-  const [school,setSchool]=useState(reviewed[0]?.universityId||schools[0]?.[0]||'');
-  const programs=guide.programs.filter(p=>p.universityId===school);
-  return <Modal title={`Tìm hiểu ngành: ${guide.name}`} onClose={onClose}>
-    <div className="major-guide">
-      <p className="caption">{guide.field} · {schools.length} trường · {guide.programs.length} chương trình trong danh mục</p>
-      {guide.isGroup&&<Notice>Đây là lựa chọn nhóm hoặc song ngành. Nội dung, bằng cấp và nghề nghiệp phụ thuộc ngành thành viên, lộ trình và quy tắc phân ngành của trường.</Notice>}
-      {guide.isVariant&&<Notice>Nội dung hướng nghiệp mô tả nền tảng lĩnh vực. Với chương trình tăng cường ngoại ngữ, chất lượng cao, liên kết hoặc cơ sở khác, hãy kiểm tra chương trình cụ thể bên dưới.</Notice>}
-      <section className="guide-section">
-        <span className="field-label">THÔNG TIN THEO CHƯƠNG TRÌNH CỦA TRƯỜNG</span>
-        <h3>Học mấy năm?</h3>
-        <p>Thời lượng khác nhau theo trường, bậc và chương trình. Các mốc dưới đây là thời gian trường công bố; tiến độ tốt nghiệp thực tế còn phụ thuộc việc hoàn thành yêu cầu đào tạo.</p>
-        {guide.durationRanges.map(range=><div className="duration-range" key={range.level}><strong>{range.level==='college'?'Cao đẳng':'Đại học'}: {range.min.toLocaleString('vi-VN')}{range.max!==range.min?`–${range.max.toLocaleString('vi-VN')}`:''} năm</strong><p className="caption">Khoảng từ {range.count}/{range.total} chương trình đã đối chiếu trong danh mục; tùy trường, chương trình và tiến độ học, không phải giới hạn chung cho mọi trường.</p></div>)}
-        {reviewed.length?<ul className="guide-durations">{reviewed.map(p=><li key={p.id}><strong>{durationLabel(p.duration)}</strong><div>{p.school}<small>{p.educationLevel==='college'?'Cao đẳng':'Đại học'} · {p.name}{p.code?` · ${p.code}`:''}</small><OfficialLink url={p.duration.source}>Nguồn thời lượng chương trình</OfficialLink></div></li>)}</ul>:<Notice>Chưa đối chiếu thời lượng từ trang giới thiệu hoặc chương trình đào tạo cụ thể cho lựa chọn này. Xem nguồn từng trường bên dưới để hỏi đúng khóa và chương trình.</Notice>}
-        <p className="caption">Thời lượng đã đối chiếu: {guide.durationReviewed}/{guide.programs.length} chương trình. Thông tin của một trường không áp dụng cho các trường còn lại.</p>
-      </section>
-      <section className="guide-section">
-        <span className="field-label">HƯỚNG NGHIỆP · UNIGATE BIÊN TẬP</span>
-        <p className="caption">Các nội dung dưới đây giúp khám phá lĩnh vực; không phải danh sách học phần, chuẩn đầu ra hoặc điều kiện tuyển sinh chính thức của mọi trường.</p>
-        <div className="guide-grid">
-          <div><h3>Học và làm quen với gì?</h3><List items={guide.learn}/></div>
-          <div><h3>Có thể làm công việc gì?</h3><List items={guide.careers}/><p className="caption">Vị trí thực tế phụ thuộc bậc học, chuyên môn và kinh nghiệm; một số nghề cần điều kiện hành nghề hoặc tuyển dụng riêng.</p></div>
-          <div><h3>Cần chuẩn bị kỹ năng gì?</h3><List items={guide.skills}/></div>
-          <div><h3>Sở thích, tính cách nào có thể phù hợp?</h3><p>{guide.interests}.</p><div className="major-tags">{[...guide.holland].map(code=><span key={code}>{code} · {groups[code].name}</span>)}</div><p className="caption">Holland là gợi ý sở thích do UniGate biên tập, không phải chẩn đoán tính cách, đánh giá năng lực hay điều kiện tuyển sinh. Các kỹ năng đều có thể rèn luyện.</p></div>
+function formatScoreValue(score) {
+  if (!score || !Number.isFinite(score.value)) return '';
+  return score.value.toLocaleString('vi-VN', {
+    minimumFractionDigits: score.scale === 30 ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+}
+
+function pickPrimaryCutoff(rawMajor) {
+  if (!rawMajor?.admissionScores?.length) return null;
+  const thpt = thptSortingScore(rawMajor);
+  if (thpt) return thpt;
+  const s2026 = rawMajor.admissionScores.find(
+    (s) => s.year === 2026 && Number.isFinite(s.value) && (!s.scoreType || s.scoreType === 'cutoff'),
+  );
+  return s2026 || rawMajor.admissionScores.find((s) => Number.isFinite(s.value)) || null;
+}
+
+function formatCutoffMethod(score) {
+  if (!score) return '';
+  if (score.method === 'thpt') return `THPT ${score.year}`;
+  if (score.method === 'thpt-equivalent') return `Quy đổi THPT ${score.year}`;
+  if (score.method === 'composite') return `Tổng hợp ${score.year}`;
+  if (score.method === 'dgnl') return `ĐGNL ${score.year}`;
+  return `${score.methodLabel || admissionMethodLabel[score.method] || score.method} ${score.year}`;
+}
+
+function formatProgramTuition(rawMajor, university, policy) {
+  if (policy?.tuitionSupport?.fullExempt) {
+    return {
+      text: policy.tuitionSupport.shortLabel,
+      note: policy.tuitionSupport.id === 'teacher-free' ? 'NĐ 116 & NĐ 60/2025' : 'NĐ 238/2025 Đ.15',
+      isPolicy: true,
+    };
+  }
+  if (rawMajor?.tuition) {
+    const t = rawMajor.tuition;
+    const est = estimatedAnnualTuition(rawMajor);
+    if (est) {
+      return {
+        text: annualEstimateLabel(est).replace(/^khoảng /, '~'),
+        note: t.year ? `Năm ${t.year}` : 'Theo chương trình',
+        isPolicy: false,
+      };
+    }
+    const range = `${t.approximate ? '~' : ''}${money(t.value)}${t.maxValue && t.maxValue !== t.value ? `–${money(t.maxValue)}` : ''}/${t.period}`;
+    return {
+      text: range,
+      note: t.year ? `Năm ${t.year}` : 'Theo công bố',
+      isPolicy: false,
+    };
+  }
+  if (policy?.tuitionSupport) {
+    return {
+      text: policy.tuitionSupport.shortLabel,
+      note: 'NĐ 238/2025',
+      isPolicy: true,
+    };
+  }
+  const ref = getSchoolAnnualTuitionSummary(university);
+  if (ref) {
+    return {
+      text: ref.replace(/^Học phí(?: tham khảo)?:\s*/i, ''),
+      note: 'Tham khảo trường',
+      isPolicy: false,
+    };
+  }
+  return null;
+}
+
+export function MajorGuide({ choice, catalog, selected, onToggle, onClose }) {
+  const guide = useMemo(
+    () => majorGuide(choice, catalog.majors, catalog.universities),
+    [choice, catalog],
+  );
+  const featured = useMemo(
+    () => featuredForField(choice.field, catalog.universities, catalog.majors),
+    [choice.field, catalog],
+  );
+
+  const [schoolDetail, setSchoolDetail] = useState(null);
+  const [schoolQuery, setSchoolQuery] = useState('');
+
+  // Explicit Escape key handler: close MajorGuide when no nested SchoolDetail modal is open
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !schoolDetail) {
+        e.preventDefault();
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, schoolDetail]);
+
+  const { schoolRows, topPolicy, hasAptitude, uniqueSources } = useMemo(() => {
+    const rawById = new Map(catalog.majors.map((m) => [m.id, m]));
+    const univById = new Map(catalog.universities.map((u) => [u.id, u]));
+    const grouped = new Map();
+
+    let bestPolicy = null;
+    let aptitude = false;
+    const sourcesMap = new Map();
+
+    const policyRank = (p) => {
+      const id = p?.tuitionSupport?.id;
+      if (id === 'teacher-free') return 3;
+      if (id === 'exempt-100') return 2;
+      if (id === 'reduce-70' || id === 'reduce-70-college') return 1;
+      return 0;
+    };
+
+    for (const prog of guide.programs) {
+      const rawMajor = rawById.get(prog.id);
+      const university = univById.get(prog.universityId);
+      if (!university) continue;
+
+      const policy = rawMajor ? getTuitionPolicyInfo(rawMajor, university) : null;
+      if (policyRank(policy) > policyRank(bestPolicy)) bestPolicy = policy;
+      if (rawMajor && majorHasAptitudeExam(rawMajor)) aptitude = true;
+
+      const primaryCutoff = pickPrimaryCutoff(rawMajor);
+      const tuitionInfo = formatProgramTuition(rawMajor, university, policy);
+
+      if (prog.evidence?.url && !sourcesMap.has(prog.evidence.url)) {
+        sourcesMap.set(prog.evidence.url, {
+          url: prog.evidence.url,
+          label: `${university.id} · Chương trình đào tạo`,
+          verified: true,
+        });
+      }
+      if (prog.duration?.source && !sourcesMap.has(prog.duration.source)) {
+        sourcesMap.set(prog.duration.source, {
+          url: prog.duration.source,
+          label: `${university.id} · Thời lượng chương trình`,
+          verified: true,
+        });
+      }
+      if (prog.catalogSource?.url && !sourcesMap.has(prog.catalogSource.url)) {
+        sourcesMap.set(prog.catalogSource.url, {
+          url: prog.catalogSource.url,
+          label: `${university.id} · ${prog.catalogSource.kind === 'secondary' ? 'Tham khảo' : 'Tuyển sinh'}`,
+          verified: prog.catalogSource.kind !== 'secondary',
+        });
+      }
+
+      if (!grouped.has(university.id)) {
+        grouped.set(university.id, {
+          university,
+          programs: [],
+          bestCutoff: null,
+          tuitionInfo: null,
+          duration: null,
+          hasEvidence: false,
+        });
+      }
+      const row = grouped.get(university.id);
+      row.programs.push({ prog, rawMajor, primaryCutoff, tuitionInfo, policy });
+      if (prog.evidence) row.hasEvidence = true;
+      if (!row.duration && prog.duration) row.duration = prog.duration;
+
+      // Pick best cutoff for the school row (prefer direct /30 THPT 2026)
+      if (primaryCutoff) {
+        const cur = row.bestCutoff;
+        const isThpt = (s) => ['thpt', 'thpt-equivalent'].includes(s.method) && s.scale === 30;
+        if (
+          !cur ||
+          (isThpt(primaryCutoff) && !isThpt(cur)) ||
+          (isThpt(primaryCutoff) === isThpt(cur) && primaryCutoff.value > cur.value)
+        ) {
+          row.bestCutoff = primaryCutoff;
+        }
+      }
+      if (!row.tuitionInfo && tuitionInfo) {
+        row.tuitionInfo = tuitionInfo;
+      } else if (tuitionInfo?.isPolicy && !row.tuitionInfo?.isPolicy) {
+        row.tuitionInfo = tuitionInfo;
+      }
+    }
+
+    const rows = [...grouped.values()].sort(
+      (a, b) =>
+        schoolDiscoveryPriority(a.university.id, choice.field) -
+          schoolDiscoveryPriority(b.university.id, choice.field) ||
+        a.university.name.localeCompare(b.university.name, 'vi'),
+    );
+
+    const sources = [...sourcesMap.values()].sort((a, b) => Number(b.verified) - Number(a.verified));
+
+    return {
+      schoolRows: rows,
+      topPolicy: bestPolicy,
+      hasAptitude: aptitude,
+      uniqueSources: sources,
+    };
+  }, [guide.programs, catalog.majors, catalog.universities, choice.field]);
+
+  const filteredSchoolRows = useMemo(() => {
+    const q = normalize(schoolQuery.trim());
+    if (!q) return schoolRows;
+    return schoolRows.filter(({ university, programs }) =>
+      normalize(
+        `${university.id} ${university.name} ${university.province} ${programs.map((p) => p.prog.name).join(' ')}`,
+      ).includes(q),
+    );
+  }, [schoolRows, schoolQuery]);
+
+  const isStem = Boolean(fields[choice.field]?.stem);
+  const durationSummary = guide.durationRanges
+    .map((r) => {
+      const span =
+        r.min === r.max
+          ? `${r.min.toLocaleString('vi-VN')} năm`
+          : `${r.min.toLocaleString('vi-VN')}–${r.max.toLocaleString('vi-VN')} năm`;
+      return guide.durationRanges.length > 1
+        ? `${r.level === 'college' ? 'CĐ' : 'ĐH'} ${span}`
+        : span;
+    })
+    .join(' · ');
+
+  return (
+    <Modal title={`Tìm hiểu ngành: ${guide.name}`} onClose={onClose}>
+      <div className="mg-root">
+        {/* Compact high-signal meta strip */}
+        <div className="mg-meta-strip">
+          {choice.primaryCode && (
+            <span className="mg-chip accent" title="Mã ngành đào tạo chính thức Bộ GD&ĐT">
+              Mã ngành {choice.primaryCode}
+            </span>
+          )}
+          <span className="mg-chip accent">
+            {choice.field} · {guide.field}
+          </span>
+          {choice.moetGroup && (
+            <span className="mg-chip" title="Nhóm ngành theo Bộ GD&ĐT">
+              Nhóm ngành {choice.moetGroup.code} · {choice.moetGroup.name}
+            </span>
+          )}
+          <span className="mg-chip">
+            {schoolRows.length} trường · {guide.programs.length} chương trình
+          </span>
+          {durationSummary && <span className="mg-chip">{durationSummary}</span>}
+          {isStem && (
+            <span className="mg-chip stem" title="Nhóm ngành STEM · Ưu đãi vay vốn QĐ 29/2025/QĐ-TTg">
+              STEM
+            </span>
+          )}
+          {topPolicy?.tuitionSupport && (
+            <span className="mg-chip tuition" title={topPolicy.tuitionSupport.detail}>
+              {topPolicy.tuitionSupport.shortLabel}
+            </span>
+          )}
+          {hasAptitude && (
+            <span className="mg-chip aptitude" title="Một số trường xét tổ hợp thi năng khiếu">
+              Có thi năng khiếu
+            </span>
+          )}
         </div>
-        <div className="guide-try"><h3>Thử trước khi chọn</h3><p>{guide.tryIt}</p></div>
-      </section>
-      {featured.length>0&&<section className="guide-section featured-schools"><h3>Trường nổi bật trong lĩnh vực {guide.field}</h3><p className="caption">Gợi ý biên tập của UniGate theo lĩnh vực đào tạo, không phải xếp hạng chính thức. Danh sách thuộc lĩnh vực rộng; xem tên chương trình thực tế của từng trường trước khi chọn ngành cụ thể.</p><div className="featured-school-grid">{featured.map(({university,programs:offered,reason,source})=><article key={university.id}><h4>{university.name}</h4><p>{reason}</p><p className="caption">Chương trình trong danh mục: {offered.slice(0,3).map(p=>p.name).join(' · ')}{offered.length>3?'…':''}</p><Button onClick={()=>setSchoolDetail(university)}>Thông tin trường {university.id}</Button><OfficialLink url={source.url}>Căn cứ lĩnh vực đào tạo</OfficialLink></article>)}</div></section>}
-      <section className="guide-section">
-        <h3>Đối chiếu nội dung và yêu cầu theo trường</h3>
-        <label className="guide-school">Trường có chương trình này<select aria-label="Trường trong thông tin ngành" value={school} onChange={e=>setSchool(e.target.value)}>{schools.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-        {programs.map(p=><article className="guide-program" key={p.id}>
-          <h4>{p.name}</h4><p className="caption">{p.educationLevel==='college'?'Cao đẳng':'Đại học'}{p.code?` · Mã ${p.code}`:''}</p>
-          {p.evidence?<>
-            <strong className="blue">Đã đối chiếu trang giới thiệu chương trình</strong>
-            {p.evidence.learn.length>0&&<><h4>Trường giới thiệu nội dung gì?</h4><List items={p.evidence.learn}/></>}
-            {p.evidence.careers.length>0&&<><h4>Hướng nghề nghiệp trường nêu</h4><List items={p.evidence.careers}/></>}
-            <p>Thời gian: <strong>{p.evidence.years.toLocaleString('vi-VN')} năm</strong>.</p>
-            <blockquote>{p.evidence.durationQuote}</blockquote>
-            {p.evidence.requirement&&<p>{p.evidence.requirement}</p>}
-            <OfficialLink url={p.evidence.url}>Giới thiệu chương trình chính thức</OfficialLink>
-            <p className="caption">Tóm lược theo trang trường · Đối chiếu {p.evidence.checkedAt}. Điều kiện đầu vào và yêu cầu tốt nghiệp khác cần đọc theo đúng khóa.</p>
-          </>:<>{p.duration&&<><p><strong>Thời gian đã đối chiếu: {durationLabel(p.duration)}</strong></p><OfficialLink url={p.duration.source}>Thời lượng / chương trình chính thức</OfficialLink><p className="caption">{p.duration.quote} · Đối chiếu {p.duration.checkedAt}.</p></>}<p>Chưa đối chiếu đầy đủ nội dung học và yêu cầu đầu vào/đầu ra của chương trình. Nguồn danh mục bên dưới chỉ giúp tra cứu ngành tại trường, không chứng minh các nội dung hướng nghiệp biên tập ở trên.</p></>}
-          <Button onClick={()=>setSchoolDetail(catalog.universities.find(u=>u.id===p.universityId))}>Tìm hiểu trường {p.universityId}</Button>
-          {p.catalogSource&&<OfficialLink url={p.catalogSource.url}>{p.catalogSource.kind==='secondary'?'Danh mục tham khảo — nguồn thứ cấp':'Danh mục / tuyển sinh của trường'}</OfficialLink>}
-        </article>)}
-        <p className="caption">Khi liên hệ trường, hãy hỏi: khóa áp dụng, thời gian và tín chỉ, thực tập, chuẩn ngoại ngữ, học phần bắt buộc, môn năng khiếu hoặc điều kiện chuyên ngành. Điểm chuẩn và tổ hợp theo phương thức nằm ở bước Chọn trường / Tra cứu.</p>
-      </section>
-      <div className="guide-actions"><Button className={selected?'selected-button':'primary'} aria-pressed={selected} onClick={onToggle}>{selected?<><Check size={16}/> Đã chọn · Bỏ chọn ngành</>:'Chọn ngành này'}</Button><Button onClick={onClose}>Tiếp tục khám phá</Button></div>
-    </div>{schoolDetail&&<SchoolDetail university={schoolDetail} field={choice.field} onClose={()=>setSchoolDetail(null)}/>}
-  </Modal>;
+
+        {(guide.isGroup || guide.isVariant) && (
+          <div className="mg-compact-note">
+            {guide.isGroup
+              ? 'Nhóm / song ngành: chương trình học và bằng cấp cụ thể phụ thuộc quy tắc phân ngành của từng trường.'
+              : 'Chương trình đặc thù (CLC / liên kết / cơ sở khác): kiểm tra kỹ học phí và chuẩn đầu ra của từng trường bên dưới.'}
+          </div>
+        )}
+
+        {/* Section 1: Học gì · Tố chất hợp */}
+        <section className="mg-section first">
+          <div className="mg-two-col">
+            <div className="mg-card">
+              <h4>
+                <BookOpen size={15} /> Học gì?
+              </h4>
+              <ul className="mg-list">
+                {guide.learn.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="mg-try-box">
+                <strong>Thử nhanh:</strong> {guide.tryIt}
+              </div>
+            </div>
+
+            <div className="mg-card">
+              <h4>
+                <Compass size={15} /> Tố chất hợp
+              </h4>
+              <div className="mg-holland-row">
+                {[...guide.holland].map((code) => (
+                  <span key={code} className="mg-holland-pill">
+                    <span
+                      className="mg-holland-dot"
+                      style={{ background: groups[code]?.color || 'var(--ug-accent)' }}
+                    />
+                    {code} · {groups[code]?.name}
+                  </span>
+                ))}
+              </div>
+              <p className="mg-trait-text">{guide.interests}.</p>
+              <div className="mg-skill-chips">
+                {guide.skills.map((skill) => (
+                  <span key={skill} className="mg-skill-chip">
+                    {skill.trim()}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Cơ hội nghề nghiệp */}
+        <section className="mg-section">
+          <h3 className="mg-section-title">
+            <Briefcase size={15} /> Cơ hội nghề nghiệp
+          </h3>
+          <ul className="mg-career-grid">
+            {guide.careers.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="mg-subnote">
+            Vị trí thực tế phụ thuộc bậc học, chuyên môn, ngoại ngữ và điều kiện hành nghề của từng lĩnh vực.
+          </p>
+        </section>
+
+        {/* Section 3: Trường đào tạo kèm điểm chuẩn 2026 & học phí */}
+        <section className="mg-section">
+          <div className="mg-section-head">
+            <h3 className="mg-section-title">
+              <Building2 size={15} /> Trường đào tạo ({schoolRows.length}) · Điểm chuẩn 2026 & Học phí
+            </h3>
+            {schoolRows.length > 5 && (
+              <div className="search-input mg-school-search">
+                <Search size={13} />
+                <input
+                  aria-label="Tìm trường đào tạo ngành này"
+                  placeholder="Lọc theo tên hoặc mã trường…"
+                  value={schoolQuery}
+                  onChange={(e) => setSchoolQuery(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+
+          {featured.length > 0 && (
+            <div className="mg-featured-strip">
+              <span>Tiêu biểu lĩnh vực:</span>
+              {featured.slice(0, 5).map(({ university }) => (
+                <button
+                  key={university.id}
+                  type="button"
+                  className="mg-featured-btn"
+                  onClick={() => setSchoolDetail(university)}
+                  title={`Xem thông tin ${university.name}`}
+                >
+                  {university.id}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="mg-school-list">
+            {filteredSchoolRows.map(({ university, programs, bestCutoff, tuitionInfo, duration, hasEvidence }) => {
+              const showExpand = hasEvidence || programs.length > 1 || Boolean(duration);
+              return (
+                <article key={university.id} className="mg-school-card">
+                  <div className="mg-school-row">
+                    <div className="mg-school-info">
+                      <div className="mg-school-name-line">
+                        <span className="mg-school-code">{university.id}</span>
+                        <Link
+                          to={`school?id=${encodeURIComponent(university.id)}`}
+                          className="mg-school-link"
+                          onClick={onClose}
+                        >
+                          {university.name}
+                        </Link>
+                      </div>
+                      <div className="mg-school-sub">
+                        <span>
+                          {university.province} · {university.institutionType === 'private' ? 'Tư thục' : 'Công lập'}
+                        </span>
+                        {programs.length > 1 && <span>· {programs.length} CT</span>}
+                        <button
+                          type="button"
+                          className="mg-quick-view-btn"
+                          onClick={() => setSchoolDetail(university)}
+                        >
+                          Xem nhanh
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mg-school-metric">
+                      {bestCutoff ? (
+                        <>
+                          <strong>
+                            {formatScoreValue(bestCutoff)}
+                            {bestCutoff.scale != null ? `/${bestCutoff.scale}` : 'đ'}
+                          </strong>
+                          <small>{formatCutoffMethod(bestCutoff)}</small>
+                        </>
+                      ) : (
+                        <span className="mg-muted">Chưa có ĐC 2026</span>
+                      )}
+                    </div>
+
+                    <div className="mg-school-metric">
+                      {tuitionInfo ? (
+                        <>
+                          <strong>{tuitionInfo.text}</strong>
+                          <small>
+                            {tuitionInfo.note}
+                            {duration ? ` · ${duration.years.toLocaleString('vi-VN')} năm` : ''}
+                          </small>
+                        </>
+                      ) : duration ? (
+                        <>
+                          <strong>{durationLabel(duration)}</strong>
+                          <small>Chưa có học phí</small>
+                        </>
+                      ) : (
+                        <span className="mg-muted">Xem trang trường</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {showExpand && (
+                    <details className="mg-prog-details">
+                      <summary>
+                        {hasEvidence
+                          ? 'Xem nội dung đối chiếu chương trình'
+                          : programs.length > 1
+                            ? `Xem ${programs.length} chương trình tại ${university.id}`
+                            : 'Xem thời lượng & mã ngành'}
+                      </summary>
+                      <div className="mg-prog-list">
+                        {programs.map(({ prog, primaryCutoff }) => (
+                          <div key={prog.id} className="mg-prog-item">
+                            <div className="mg-prog-item-head">
+                              <strong>{prog.name}</strong>
+                              <small>
+                                {prog.educationLevel === 'college' ? 'Cao đẳng' : 'Đại học'}
+                                {prog.code ? ` · Mã ${prog.code}` : ''}
+                                {primaryCutoff
+                                  ? ` · ${formatScoreValue(primaryCutoff)}${primaryCutoff.scale != null ? `/${primaryCutoff.scale}` : 'đ'} (${formatCutoffMethod(primaryCutoff)})`
+                                  : ''}
+                              </small>
+                            </div>
+                            {prog.evidence ? (
+                              <>
+                                {prog.evidence.learn.length > 0 && (
+                                  <ul className="mg-list">
+                                    {prog.evidence.learn.slice(0, 3).map((l) => (
+                                      <li key={l}>{l}</li>
+                                    ))}
+                                  </ul>
+                                )}
+                                <blockquote className="mg-prog-quote">
+                                  {prog.evidence.durationQuote} ({prog.evidence.years.toLocaleString('vi-VN')} năm)
+                                </blockquote>
+                                <OfficialLink url={prog.evidence.url}>
+                                  Trang giới thiệu chương trình · Đối chiếu {prog.evidence.checkedAt}
+                                </OfficialLink>
+                              </>
+                            ) : prog.duration ? (
+                              <>
+                                <small>
+                                  Thời lượng đối chiếu: <strong>{durationLabel(prog.duration)}</strong> · {prog.duration.quote}
+                                </small>
+                                <OfficialLink url={prog.duration.source}>Nguồn thời lượng</OfficialLink>
+                              </>
+                            ) : (
+                              prog.catalogSource && (
+                                <OfficialLink url={prog.catalogSource.url}>
+                                  {prog.catalogSource.kind === 'secondary' ? 'Nguồn tham khảo' : 'Danh mục trường'}
+                                </OfficialLink>
+                              )
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </article>
+              );
+            })}
+
+            {filteredSchoolRows.length === 0 && (
+              <p className="mg-subnote">Không có trường nào khớp từ khóa “{schoolQuery}”.</p>
+            )}
+          </div>
+        </section>
+
+        {/* Section 4: Nguồn đối chiếu */}
+        <section className="mg-section">
+          <h3 className="mg-section-title">
+            <Link2 size={15} /> Nguồn đối chiếu
+          </h3>
+          <div className="mg-sources-list">
+            {uniqueSources.slice(0, 5).map((src) => (
+              <OfficialLink key={src.url} url={src.url}>
+                {src.label}
+              </OfficialLink>
+            ))}
+          </div>
+          {uniqueSources.length > 5 && (
+            <details className="mg-prog-details">
+              <summary>Xem thêm {uniqueSources.length - 5} nguồn trường khác</summary>
+              <div className="mg-sources-list" style={{ marginTop: 8 }}>
+                {uniqueSources.slice(5).map((src) => (
+                  <OfficialLink key={src.url} url={src.url}>
+                    {src.label}
+                  </OfficialLink>
+                ))}
+              </div>
+            </details>
+          )}
+          <p className="mg-subnote">
+            Hướng nghiệp tham chiếu chuẩn Holland RIASEC / O*NET Interest Profiler.
+            {topPolicy?.tuitionSupport?.id === 'teacher-free'
+              ? ' Chính sách Sư phạm theo NĐ 116/2020/NĐ-CP & NĐ 60/2025/NĐ-CP.'
+              : topPolicy?.tuitionSupport
+                ? ' Chính sách miễn/giảm học phí theo NĐ 238/2025/NĐ-CP.'
+                : ''}
+            {isStem ? ' Ưu đãi vay vốn STEM tham chiếu QĐ 29/2025/QĐ-TTg.' : ''}
+            {' '}Điểm chuẩn và học phí luôn đối chiếu theo đề án chính thức của từng trường năm 2026.
+          </p>
+        </section>
+
+        {/* Sticky Primary CTA Footer */}
+        <div className="mg-footer-actions">
+          <Button
+            type="button"
+            className={selected ? 'selected-button' : 'primary'}
+            aria-pressed={selected}
+            onClick={onToggle}
+          >
+            {selected ? (
+              <>
+                <Check size={16} /> Đã chọn · Bỏ chọn ngành này
+              </>
+            ) : (
+              'Chọn ngành này'
+            )}
+          </Button>
+          <Button type="button" onClick={onClose}>
+            Đóng <kbd className="mg-kbd">Esc</kbd>
+          </Button>
+        </div>
+      </div>
+
+      {schoolDetail && (
+        <SchoolDetail
+          university={schoolDetail}
+          field={choice.field}
+          onClose={() => setSchoolDetail(null)}
+        />
+      )}
+    </Modal>
+  );
 }

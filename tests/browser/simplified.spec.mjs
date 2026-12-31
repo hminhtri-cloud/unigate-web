@@ -14,7 +14,7 @@ for(const width of [1440,390,320])test(`simple discovery journey at ${width}px`,
     let json;
     if(path==='/api/catalog')json={updatedAt:checkedAt,majors,universities};
     else if(path==='/api/me')json={id:900001,name:'Giao Diện Gọn',grade:'12',email:'ui-only@unigate.test'};
-    else if(path==='/api/results'||path==='/api/wishes')json=[];
+    else if(path==='/api/results'||path==='/api/wishes'||path==='/api/me/counselor-notes')json=[];
     else if(path==='/api/scores'){
       if(route.request().method()==='PUT'){
         const input=route.request().postDataJSON();
@@ -28,6 +28,19 @@ for(const width of [1440,390,320])test(`simple discovery journey at ${width}px`,
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Chào Gọn 👋'})).toBeVisible();
   await expect(page.locator('.journey-card')).toHaveCount(3);
+  await expect(page.locator('.countdown-card')).toBeVisible();
+  await expect(page.locator('.countdown-digits > div')).toHaveCount(4);
+  if(width===1440){
+    await page.getByRole('tab',{name:/Đăng ký NV/}).click();
+    await expect(page.locator('.countdown-heading h2')).toHaveText('Đăng ký & điều chỉnh nguyện vọng');
+    await page.getByRole('button',{name:'Chỉnh ngày',exact:true}).click();
+    await page.getByLabel('Tên mốc cá nhân',{exact:true}).fill('Thi IELTS mục tiêu');
+    await page.getByLabel('Ngày diễn ra mốc cá nhân',{exact:true}).fill('2027-04-10');
+    await page.getByRole('button',{name:'Thêm',exact:true}).click();
+    await expect(page.locator('.countdown-heading h2')).toHaveText('Thi IELTS mục tiêu');
+    await page.getByRole('button',{name:'Xong',exact:true}).click();
+    await page.getByRole('button',{name:'Mặc định',exact:true}).click();
+  }
   await expect(page.locator('.nav-more')).not.toHaveAttribute('open','');
   if(width<700)await page.getByRole('button',{name:'Mở menu',exact:true}).click();
   const navigation=page.getByRole('navigation',{name:'Điều hướng chính'});
@@ -40,20 +53,16 @@ for(const width of [1440,390,320])test(`simple discovery journey at ${width}px`,
   await page.screenshot({path:`test-results/simple-dashboard-${width}.png`,fullPage:true});
   await page.locator('.journey-card[href="#/explore"]').click();
   await expect(page.getByRole('heading',{name:'Chọn ngành bạn muốn tìm hiểu'})).toBeVisible();
-  await expect(page.locator('.major-options')).not.toHaveAttribute('open','');
+  await expect(page.locator('.major-options')).toHaveCount(0);
+  await expect(page.getByText('Cách chọn và sắp xếp ngành')).toHaveCount(0);
+  await expect(page.getByLabel('Chỉ ngành STEM',{exact:true})).toBeVisible();
   await page.getByLabel('Nhóm ngành',{exact:true}).selectOption('it');
+  await page.getByRole('button',{name:/Chọn cả nhóm Máy tính & Công nghệ thông tin/}).click();
+  await expect(page.locator('.selected-chip-group')).toContainText('Nhóm Máy tính & Công nghệ thông tin');
+  await page.locator('.selected-chip-group').click();
+  await expect(page.getByText('Đã chọn 0 ngành',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Chọn ngành Công nghệ thông tin',exact:true}).click();
   await expect(page.getByText('Đã chọn 1 ngành',{exact:true})).toBeVisible();
-  await page.locator('.major-options > summary').click();
-  await page.getByLabel('Sắp xếp ngành',{exact:true}).selectOption('thpt');
-  await expect(page.locator('.choice-cutoff').first()).toContainText('THPT');
-  await expect(page.locator('.major-sort-note')).not.toBeVisible();
-  const explanation=page.locator('.more-info').filter({has:page.locator('summary',{hasText:'Cách chọn và sắp xếp ngành'})});
-  await explanation.locator('summary').click();
-  await expect(page.locator('.major-sort-note')).toBeVisible();
-  await explanation.locator('summary').click();
-  await page.getByLabel('Sắp xếp ngành',{exact:true}).selectOption('schools');
-  await page.locator('.major-options > summary').click();
   await expectFits(page);
   await page.screenshot({path:`test-results/simple-majors-${width}.png`,fullPage:true});
   await page.getByRole('link',{name:/Tiếp: Nhập điểm/}).click();
@@ -77,7 +86,9 @@ for(const width of [1440,390,320])test(`simple discovery journey at ${width}px`,
   await page.getByLabel('Trường THPT trong hồ sơ xét tuyển',{exact:true}).fill('THPT Kiểm thử');
   await page.getByLabel('Danh sách trường ưu tiên',{exact:true}).selectOption('vnu-hcm-149');
   await expectFits(page);
-  await page.getByRole('button',{name:'Lưu hồ sơ & Chọn trường',exact:true}).click();
+  await page.getByRole('button',{name:'Lưu hồ sơ',exact:true}).click();
+  await expect(page.getByRole('link',{name:/^Chọn trường/}).first()).toBeVisible();
+  await page.locator('main').getByRole('link',{name:/^Chọn trường/}).click();
   await expect(page.getByRole('heading',{name:'Chọn trường cho ngành bạn thích'})).toBeVisible();
   expect(scores.admissionProfile.extras.certificates[0].score).toBe('7.5');
   expect(scores.admissionProfile.extras.awards[0]).toMatchObject({subject:'Tin học',prize:'first',level:'national',year:2025});
@@ -106,10 +117,7 @@ for(const width of [1440,390,320])test(`simple discovery journey at ${width}px`,
   await page.locator('.school-options > summary').click();
   const school=page.locator('#school-UIT');
   await expect(school).toBeVisible();
-  await expect(school.locator('.school-program-group').first()).not.toBeVisible();
-  await school.locator('.more-info > summary').click();
-  await expect(school.locator('.school-program-group').first()).toBeVisible();
-  await school.locator('.more-info > summary').click();
+  await expect(school).toContainText('triệu/năm');
   await expectFits(page);
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:`test-results/simple-schools-${width}.png`});

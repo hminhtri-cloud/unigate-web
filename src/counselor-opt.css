@@ -1,0 +1,849 @@
+/* ==========================================================================
+   UniGate — Counselor & Student-Counselor Optimized UI (counselor-opt.css)
+   High-signal, minimalist, dark-mode & responsive (<= 960px, <= 640px)
+   ========================================================================== */
+
+/* ── Compact Classroom Bar (Student View) ── */
+.co-class-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px !important;
+  background: var(--ug-surface);
+  border: 1px solid var(--ug-border);
+  border-radius: var(--ug-radius);
+}
+
+.co-class-bar-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.co-class-bar-title {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--ug-text) !important;
+}
+
+.co-class-bar-meta {
+  font-size: 13px;
+  color: var(--ug-text-2);
+}
+
+.co-code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ug-accent-soft);
+  border: 1px solid var(--ug-accent-border);
+  color: var(--ug-accent-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ── Part 1: Compact 1-Row Attached Profile Summary Strip ── */
+.co-profile-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 11px 16px !important;
+  background: var(--ug-surface);
+  border: 1px solid var(--ug-border);
+  border-radius: var(--ug-radius);
+}
+
+.co-profile-strip-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ug-text-2);
+  white-space: nowrap;
+}
+
+.co-profile-strip-head svg {
+  color: var(--ug-accent);
+  flex-shrink: 0;
+}
+
+.co-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.co-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ug-border);
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s, background 0.14s;
+}
+
+a.co-stat-pill:hover {
+  border-color: var(--ug-accent-border);
+  color: var(--ug-accent-ink);
+}
+
+.co-stat-pill strong {
+  font-weight: 700;
+}
+
+.co-stat-pill.tone-accent {
+  background: var(--ug-accent-soft);
+  border-color: var(--ug-accent-border);
+  color: var(--ug-accent-ink);
+}
+
+.co-stat-pill.tone-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.co-stat-pill.tone-good {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.co-tier-split {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+}
+
+.co-tier-dot {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.co-tier-dot.reach {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.co-tier-dot.match {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.co-tier-dot.safe {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+/* ── Latest Counselor Note Inline Bar (Student View) ── */
+.co-latest-note {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-radius: var(--ug-radius-sm);
+  background: var(--ug-accent-soft);
+  border: 1px solid var(--ug-accent-border);
+  font-size: 12.5px;
+  color: var(--ug-text);
+}
+
+.co-latest-note strong {
+  color: var(--ug-accent-ink);
+  white-space: nowrap;
+}
+
+.co-latest-note span {
+  color: var(--ug-text-2);
+  flex: 1;
+  min-width: 180px;
+}
+
+/* ── Quick-Topic & Quick-Reply Chips ── */
+.co-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.co-quick-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ug-text-3);
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.co-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--ug-border-strong);
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+
+.co-quick-chip:hover {
+  background: var(--ug-accent-soft);
+  border-color: var(--ug-accent-border);
+  color: var(--ug-accent-ink);
+}
+
+.co-quick-chip.active {
+  background: var(--ug-accent-soft);
+  border-color: var(--ug-accent);
+  color: var(--ug-accent-ink);
+  font-weight: 650;
+}
+
+/* ── Clean Message Thread ── */
+.co-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ug-border);
+}
+
+.co-chat-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.co-chat-head-left h2 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+.co-chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 400px;
+  min-height: 140px;
+  overflow-y: auto;
+  padding: 6px 2px;
+}
+
+.co-chat-empty {
+  padding: 24px 16px;
+  text-align: center;
+  border-radius: var(--ug-radius-sm);
+  border: 1px dashed var(--ug-border-strong);
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text-2);
+  font-size: 13px;
+}
+
+.co-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.co-bubble.theirs {
+  align-self: flex-start;
+  background: var(--ug-surface-subtle);
+  border: 1px solid var(--ug-border);
+  color: var(--ug-text);
+  border-bottom-left-radius: 4px;
+}
+
+.co-bubble.mine {
+  align-self: flex-end;
+  background: var(--ug-accent);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.co-bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  margin-bottom: 4px;
+  opacity: 0.82;
+}
+
+.co-bubble.theirs .co-bubble-meta {
+  color: var(--ug-text-2);
+  opacity: 1;
+}
+
+.co-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.co-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid var(--ug-border);
+}
+
+.co-composer textarea,
+.co-composer input {
+  flex: 1;
+  min-height: 42px;
+  margin: 0;
+  background: var(--ug-surface-subtle);
+  border: 1px solid var(--ug-border-strong);
+  color: var(--ug-text);
+  border-radius: var(--ug-radius-sm);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.co-composer textarea:focus,
+.co-composer input:focus {
+  outline: none;
+  border-color: var(--ug-accent);
+  background: var(--ug-surface);
+}
+
+/* ── Interactive 4-KPI Filter Strip (Counselor Portal) ── */
+.co-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.co-kpi-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 15px 17px;
+  border-radius: var(--ug-radius);
+  border: 1px solid var(--ug-border);
+  background: var(--ug-surface);
+  color: var(--ug-text);
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, transform 0.14s, box-shadow 0.14s;
+  box-shadow: var(--ug-shadow-xs);
+}
+
+.co-kpi-btn:hover {
+  border-color: var(--ug-accent-border);
+  transform: translateY(-1px);
+}
+
+.co-kpi-btn.active {
+  border-color: var(--ug-accent);
+  background: var(--ug-accent-soft);
+  box-shadow: 0 0 0 2px var(--ug-accent-border);
+}
+
+.co-kpi-btn.tone-warn:not(.active) {
+  border-color: #fde68a;
+}
+
+.co-kpi-btn.tone-info:not(.active) {
+  border-color: #bae6fd;
+}
+
+.co-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.co-kpi-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ug-text-2);
+}
+
+.co-kpi-icon {
+  color: var(--ug-text-3);
+  flex-shrink: 0;
+}
+
+.co-kpi-btn.active .co-kpi-icon {
+  color: var(--ug-accent-ink);
+}
+
+.co-kpi-btn.tone-warn .co-kpi-icon {
+  color: #d97706;
+}
+
+.co-kpi-btn.tone-good .co-kpi-icon {
+  color: #059669;
+}
+
+.co-kpi-btn.tone-info .co-kpi-icon {
+  color: #0284c7;
+}
+
+.co-kpi-value {
+  font-family: var(--ug-font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ug-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.co-kpi-sub {
+  font-size: 11.5px;
+  color: var(--ug-text-3);
+}
+
+/* ── Risk-Flag Badges (Instant Triage) ── */
+.co-flags-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.co-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.co-flag.danger {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.co-flag.warn {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.co-flag.info {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.co-flag.neutral {
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text-2);
+  border: 1px solid var(--ug-border);
+}
+
+.co-flag.good {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+/* ── Triage Quick-List on Overview ── */
+.co-triage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.co-triage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: var(--ug-radius-sm);
+  border: 1px solid var(--ug-border);
+  background: var(--ug-surface-subtle);
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.co-triage-row:hover {
+  border-color: var(--ug-accent-border);
+  background: var(--ug-surface);
+}
+
+.co-triage-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.co-triage-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.co-triage-name-line strong {
+  font-size: 13.5px;
+  color: var(--ug-text);
+}
+
+.co-triage-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ── Roster & Detail Workspace Improvements ── */
+.co-roster-card {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--ug-border);
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.co-roster-card:hover {
+  background: var(--ug-surface);
+  border-color: var(--ug-accent-border);
+}
+
+.co-roster-card.active {
+  background: var(--ug-surface);
+  border-color: var(--ug-accent);
+  box-shadow: 0 0 0 2px var(--ug-accent-soft);
+}
+
+.co-roster-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.co-roster-top strong {
+  font-size: 13.5px;
+  color: var(--ug-text);
+}
+
+.co-roster-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ug-text-2);
+}
+
+.co-roster-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.co-dossier-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: var(--ug-radius-sm);
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: #92400e;
+}
+
+.co-wish-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--ug-surface-subtle);
+  border: 1px solid var(--ug-border);
+  font-size: 13px;
+}
+
+.co-wish-row-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.co-demo-codes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+/* ── Dark Mode Alignment for Scoped Counselor & Student-Counselor Views ── */
+html.ug-dark .co-stat-pill.tone-warn,
+html.ug-dark .co-flag.warn,
+html.ug-dark .co-dossier-alert {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+html.ug-dark .co-flag.danger,
+html.ug-dark .co-tier-dot.reach {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+html.ug-dark .co-flag.info,
+html.ug-dark .co-tier-dot.match {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+}
+
+html.ug-dark .co-stat-pill.tone-good,
+html.ug-dark .co-flag.good,
+html.ug-dark .co-tier-dot.safe {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+html.ug-dark .co-kpi-btn.tone-warn:not(.active) {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+html.ug-dark .co-kpi-btn.tone-info:not(.active) {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html.ug-dark .counselor-portal .segmented-tabs button,
+html.ug-dark .student-counselor-page .segmented-tabs button,
+html.ug-dark .counselor-portal .status-filter-pills button,
+html.ug-dark .student-counselor-page .status-filter-pills button,
+html.ug-dark .counselor-portal .status-radio {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-border);
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .counselor-portal .segmented-tabs button.active,
+html.ug-dark .student-counselor-page .segmented-tabs button.active,
+html.ug-dark .counselor-portal .status-radio.selected {
+  background: var(--ug-accent-soft);
+  border-color: var(--ug-accent-border);
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .counselor-portal .status-filter-pills button.active,
+html.ug-dark .student-counselor-page .status-filter-pills button.active {
+  background: var(--ug-accent);
+  border-color: var(--ug-accent);
+  color: #ffffff;
+}
+
+html.ug-dark .counselor-portal .dossier-metrics > div,
+html.ug-dark .counselor-portal .dossier-holland-box,
+html.ug-dark .counselor-portal .note-history-card,
+html.ug-dark .counselor-portal .top-field-list li,
+html.ug-dark .counselor-portal .exam-material-card,
+html.ug-dark .student-counselor-page .exam-material-card,
+html.ug-dark .counselor-portal .admin-cutoff-grid,
+html.ug-dark .student-counselor-page .admin-cutoff-grid,
+html.ug-dark .counselor-portal .join-code-box {
+  background: var(--ug-surface-subtle);
+  border-color: var(--ug-border);
+  color: var(--ug-text);
+}
+
+html.ug-dark .counselor-portal .dossier-holland-box p,
+html.ug-dark .counselor-portal .exam-card-desc,
+html.ug-dark .student-counselor-page .exam-card-desc,
+html.ug-dark .counselor-portal .cohort-name,
+html.ug-dark .counselor-portal .classroom-meta-bar {
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .counselor-portal .join-code-value,
+html.ug-dark .counselor-portal .dossier-metrics strong,
+html.ug-dark .counselor-portal .exam-material-card h3,
+html.ug-dark .student-counselor-page .exam-material-card h3 {
+  color: var(--ug-text);
+}
+
+html.ug-dark .counselor-portal .status-pill.tone-good,
+html.ug-dark .student-counselor-page .status-pill.tone-good {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+html.ug-dark .counselor-portal .status-pill.tone-info,
+html.ug-dark .student-counselor-page .status-pill.tone-info {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+html.ug-dark .counselor-portal .status-pill.tone-warn,
+html.ug-dark .student-counselor-page .status-pill.tone-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+html.ug-dark .counselor-portal .status-pill.tone-neutral,
+html.ug-dark .student-counselor-page .status-pill.tone-neutral {
+  background: var(--ug-surface-subtle);
+  color: var(--ug-text-2);
+}
+
+html.ug-dark .counselor-portal .cohort-code,
+html.ug-dark .student-counselor-page .join-class-icon {
+  background: var(--ug-accent-soft);
+  color: var(--ug-accent-ink);
+}
+
+html.ug-dark .counselor-portal .progress-track {
+  background: var(--ug-surface-subtle);
+}
+
+html.ug-dark .counselor-portal .wish-index-chip,
+html.ug-dark .counselor-portal .rank-dot {
+  background: var(--ug-accent);
+  color: #ffffff;
+}
+
+.counselor-portal .button.danger-outline {
+  background: transparent !important;
+  border-color: #f0c7c4 !important;
+  color: #b42318 !important;
+}
+
+.counselor-portal .button.danger-outline:hover:not(:disabled) {
+  background: #fff2f1 !important;
+  border-color: #e29a94 !important;
+  color: #912018 !important;
+}
+
+html.ug-dark .counselor-portal .button.danger-outline {
+  background: transparent !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
+html.ug-dark .counselor-portal .button.danger-outline:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.7) !important;
+  color: #fecaca !important;
+}
+
+/* ── Responsive Breakpoints (<= 960px & <= 640px) ── */
+@media (max-width: 960px) {
+  .co-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-roster-scroll {
+    max-height: 320px;
+  }
+  .co-bubble {
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 640px) {
+  .co-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .co-kpi-btn {
+    padding: 12px 13px;
+  }
+  .co-kpi-value {
+    font-size: 22px;
+  }
+  .co-class-bar {
+    padding: 12px 14px !important;
+  }
+  .co-profile-strip {
+    padding: 10px 12px !important;
+  }
+  .co-composer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .co-triage-row {
+    align-items: flex-start;
+  }
+  .co-triage-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .co-wish-row {
+    flex-direction: column;
+  }
+}

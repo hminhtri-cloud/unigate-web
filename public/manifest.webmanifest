@@ -1,0 +1,18 @@
+{
+  "name": "UniGate — Cổng lập kế hoạch đại học",
+  "short_name": "UniGate",
+  "description": "Khám phá bản thân, tìm ngành học, tính điểm xét tuyển và lập kế hoạch đại học.",
+  "start_url": "/#/",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#1587c5",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

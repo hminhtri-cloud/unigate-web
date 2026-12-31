@@ -22,11 +22,11 @@ const displayNames=new Map([...deliveryCodes.keys(),
   'Đảm bảo chất lượng và an toàn thực phẩm','Giáo dục mầm non','Giáo dục tiểu học','Giáo dục thể chất',
 ].map(name=>[fold(name),name]));
 const fieldsByName={
-  'Công nghệ sinh học':'bio','Công nghệ tài chính':'business','Hóa dược':'health',
-  'Khoa học môi trường':'environment','Kỹ thuật môi trường':'environment',
-  'Kinh tế tài nguyên thiên nhiên':'environment','Kỹ thuật xây dựng công trình thủy':'engineering',
-  'Quản lý công nghiệp':'business','Quản trị dịch vụ du lịch và lữ hành':'tourism',
-  'Quan hệ quốc tế':'social','Giáo dục thể chất':'sports','Vật lý kỹ thuật':'engineering',
+  'Công nghệ sinh học':'42','Công nghệ tài chính':'34','Hóa dược':'72',
+  'Khoa học môi trường':'44','Kỹ thuật môi trường':'52',
+  'Kinh tế tài nguyên thiên nhiên':'85','Kỹ thuật xây dựng công trình thủy':'58',
+  'Quản lý công nghiệp':'51','Quản trị dịch vụ du lịch và lữ hành':'81',
+  'Quan hệ quốc tế':'31','Giáo dục thể chất':'14','Vật lý kỹ thuật':'52',
 };
 const deliverySuffix=/\s*\((?:chất lượng cao|tăng cường tiếng Anh|chương trình tiên tiến|cơ sở Hậu Giang|khu Sóc Trăng)\)$/i;
 export function majorIdentity(major){

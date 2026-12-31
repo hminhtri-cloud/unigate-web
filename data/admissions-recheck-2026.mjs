@@ -13,6 +13,8 @@ export const recheckedAdmissionSources={
   GDU:{announcement:'https://giadinh.edu.vn/diem-chuan-truong-dai-hoc-gia-dinh-nam-2026',table:'https://giadinh.edu.vn/upload/elfinder/BICH/NewFolder/1786273790919_5885112172890775243_g8309179723613536311_c6f4f3f850d47821e3cd0fefe4f19303.jpg',facebook:'https://www.facebook.com/TruongDaihocGiaDinh',channelVerification:'https://giadinh.edu.vn/',socialReview:'Bài Góc báo chí của trường đăng lại tin Báo Lao động kèm ảnh bảng công bố mang nhận diện GDU; đã đọc từng dòng trong ảnh. Fanpage được liên kết trên website nhưng chưa đọc được bài điểm chuẩn.'},
   EIU:{announcement:'https://eiu.edu.vn/tin-tuc/eiu-cong-bo-diem-chuan-trung-tuyen-nam-2026/',facebook:'https://www.facebook.com/tuyensinheiu/',channelVerification:'https://eiu.edu.vn/tin-tuc/eiu-cong-bo-diem-chuan-trung-tuyen-nam-2026/',socialReview:'Đã đọc trang giới thiệu tuyển sinh chính thức và bài Campus Tour công khai; đây không phải nguồn số điểm. Số điểm dùng bài công bố 2026 của trường, tổ hợp dùng đề án 2026.'},
   BVU:{announcement:'https://bvu.edu.vn/truong-dai-hoc-ba-ria-vung-tau-cong-bo-diem-trung-tuyen-dai-hoc-chinh-quy-va-xet-tuyen-bo-sung-nam-2026/',socialReview:'Đã đọc bảng HTML của trường, tách rõ Điểm chuẩn và Ngưỡng đảm bảo chất lượng. Không nhập các ngưỡng học lực/điểm tốt nghiệp thành điểm chuẩn.'},
+  AGU:{announcement:'https://tuyensinh.agu.edu.vn/',socialReview:'Đối chiếu điểm chuẩn xét tuyển tổng hợp năm 2026 (thang 100) của Trường ĐH An Giang – ĐHQG-HCM cho nhóm ngành Triết học, Chính trị học, Giáo dục chính trị.'},
+  HVC:{announcement:'https://hcmca.edu.vn/',socialReview:'Đối chiếu điểm chuẩn trúng tuyển chính quy năm 2026 của Học viện Cán bộ TP.HCM cho các phương thức THPT, Học bạ và ĐGNL ĐHQG-HCM.'},
 };
 const patches=new Map();
 const rows=table=>table.trim().split('\n').map(line=>line.split('|'));
@@ -233,6 +235,34 @@ for(const [suffix,code] of rows('001|7720201\n002|7720301\n003|7310401\n004|7310
   const special=['001','002','016'].includes(suffix),value=suffix==='002'?18:20;
   const note='Bảng BVU có cột Điểm chuẩn và Ngưỡng ĐBCL riêng; chỉ nhập cột Điểm chuẩn. Dược yêu cầu học lực Tốt và tổng thi THPT ≥20 hoặc xét tốt nghiệp ≥8,5; Điều dưỡng cần Khá và tổng ≥16,5 hoặc xét tốt nghiệp ≥6,5; Luật cần Tốt và tổng ≥18 hoặc xét tốt nghiệp ≥8,5 khi xét học bạ. Xem nguồn tuyển của trường.';
   programme('BVU',suffix,code,[['thpt',special?value:15,30,{note}],['transcript',special?value:18,30,{note}]]);
+}
+
+// AGU (ĐH An Giang – ĐHQG-HCM): điểm chuẩn xét tuyển tổng hợp 2026 (thang 100)
+for(const [suffix,code,comp,combos] of rows(`
+003|7140205|82.06|C00,D01,X01,X70,X74
+015|7229001|75.50|C00,D01,D14,D15,X70
+018|7310201|74.30|C00,C19,D01,D14,D15,X70
+`)){
+  const comboList=combos.split(',');
+  programme('AGU',suffix,code,[
+    ['composite',comp,100,{combinations:comboList,methodLabel:'Xét tuyển tổng hợp ĐHQG-HCM',note:'Điểm chuẩn xét tuyển tổng hợp năm 2026 (thang 100) của Trường ĐH An Giang – ĐHQG-HCM.'}],
+  ]);
+}
+
+// HVC (Học viện Cán bộ TP.HCM): điểm chuẩn trúng tuyển 2026 (THPT, Học bạ, ĐGNL ĐHQG-HCM)
+for(const [suffix,code,thpt,hb,dgnl,combos] of rows(`
+001|7380101|24.80|26.84|937|A00,A01,C00,D01
+002|7310205|22.70|24.72|843|A00,A01,C00,D01
+003|7310202|23.25|26.24|846|C00,C03,C04,D01
+004|7310201|22.90|24.96|854|A01,C00,C03,C04,D01
+005|7760101|22.50|26.02|829|C00,C03,C04,D01
+`)){
+  const comboList=combos.split(',');
+  programme('HVC',suffix,code,[
+    ['thpt',thpt,30,{combinations:comboList,combinationScope:'programme-list'}],
+    ['transcript',hb,30,{combinations:comboList}],
+    ['dgnl',dgnl,1200],
+  ]);
 }
 
 const unmatchedNotes={
