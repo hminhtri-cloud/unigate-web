@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "admissionYear": 2026,
-  "updatedAt": "2027-01-01T06:59:12.673Z",
+  "updatedAt": "2027-01-02T06:26:06.872Z",
   "articles": [
     {
       "id": "tlus-65d8dbbe33239696",
@@ -20,6 +20,24 @@
       "contentHash": "4d97899884178159a92d4f10357bea1d6f26045e27eebda62abcbbe37889383a",
       "verifiedAt": "2026-12-30T06:35:49.308Z",
       "discoveredAt": "2026-12-30T06:35:49.308Z"
+    },
+    {
+      "id": "hcmue-2795105aec50d80c",
+      "sourceId": "HCMUE",
+      "sourceName": "Trường Đại học Sư phạm Thành phố Hồ Chí Minh",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-12-29",
+      "title": "DANH SÁCH NỮ SINH VIÊN NHẬN HỌC BỔNG SEN HỒNG NĂM HỌC 2026–2027",
+      "summary": "Phòng Hợp tác Quốc tế, Trường Đại học Sư phạm Thành phố Hồ Chí Minh tiếp nhận danh sách sinh viên được đề nghị nhận Học bổng Sen Hồng năm học 2026–2027 từ Công ty TNHH The Relay Fund.",
+      "summaryKind": "source-excerpt",
+      "url": "https://hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3182-danh-sach-n-sinh-vien-nh-n-h-c-b-ng-sen-h-ng-nam-h-c-2026-2027",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "338954b239ef103f91bbb8ee92c0dff09c61d4626f843f25dd5b81d5bba762b3",
+      "verifiedAt": "2027-01-02T06:26:06.872Z",
+      "discoveredAt": "2027-01-02T06:26:06.872Z"
     },
     {
       "id": "huaf-3235d3a75fa8f975",
@@ -53,8 +71,8 @@
       "url": "https://caothang.edu.vn/trao-20-suat-hoc-bong-autotech-2026-cho-sinh-vien-khoa-co-khi-dong-luc.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "0d1bb618fe0a66622d0bdcc5524d9b27f0ec46f1c5f8671ed277060633fe3c43",
-      "verifiedAt": "2027-01-01T06:59:12.673Z",
+      "contentHash": "bb016a439ace4b8b9809db96e9af64f3a528392829d566d49f9ae5c95da0ee4c",
+      "verifiedAt": "2027-01-02T06:26:06.872Z",
       "discoveredAt": "2026-12-23T06:05:50.950Z"
     },
     {
@@ -197,8 +215,8 @@
       "url": "https://caothang.edu.vn/cuu-sinh-vien-ve-truong-ho-tro-250-trieu-dong-hoc-bong.html",
       "category": "scholarship",
       "draft": false,
-      "contentHash": "ad0c53592aec4cf8f74f3965ae9c901e06ec5d47ba9573e2aa423d5e3a87c306",
-      "verifiedAt": "2027-01-01T06:59:12.673Z",
+      "contentHash": "b3cafc1789116428a82ec62cde804710ca5424a165c333b052330ece64988c1c",
+      "verifiedAt": "2027-01-02T06:26:06.872Z",
       "discoveredAt": "2026-12-10T14:31:19.473Z"
     },
     {
@@ -362,6 +380,24 @@
       "contentHash": "6959e813f82c6b0471bd3bc7474a80c349cc55015814ea7e5bbd7ffa7095c662",
       "verifiedAt": "2027-01-01T06:59:12.673Z",
       "discoveredAt": "2027-01-01T06:59:12.673Z"
+    },
+    {
+      "id": "hcmue-942c0a583655503b",
+      "sourceId": "HCMUE",
+      "sourceName": "Trường Đại học Sư phạm Thành phố Hồ Chí Minh",
+      "sourceKind": "school",
+      "sourceScope": "Tin từ website trường; xem bài gốc để xác nhận chương trình và cơ sở áp dụng.",
+      "admissionYear": 2026,
+      "date": "2026-11-16",
+      "title": "THÔNG BÁO DANH SÁCH SINH VIÊN DỰ KIẾN NHẬN HỌC BỔNG SEN HỒNG NĂM HỌC 2026–2027",
+      "summary": "Phòng Hợp tác Quốc tế, Trường Đại học Sư phạm Thành phố Hồ Chí Minh tiếp nhận danh sách dự kiến sinh viên được đề nghị nhận Học bổng Sen Hồng năm học 2026–2027 từ Công ty TNHH The Relay Fund.",
+      "summaryKind": "source-excerpt",
+      "url": "https://hcmue.edu.vn/vi/hop-tac-quoc-te/hoc-bong/3135-thong-bao-danh-sach-sinh-vien-nh-n-h-c-b-ng-sen-h-ng-d-ki-n-nam-h-c-2026-2027",
+      "category": "scholarship",
+      "draft": false,
+      "contentHash": "3ffdf53155a39a9d8a215772e5fe38f714d967d9a9155d3862dbfa5ed9039546",
+      "verifiedAt": "2027-01-02T06:26:06.872Z",
+      "discoveredAt": "2027-01-02T06:26:06.872Z"
     },
     {
       "id": "bvu-70ed0e278c9458d2",
